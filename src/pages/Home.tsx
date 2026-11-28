@@ -1,48 +1,65 @@
 import { useMemo, useState } from 'react'
 import { AnimeCard } from '../components/AnimeCard'
-import { allGenres, animes } from '../data/anime'
+import { useCatalog } from '../context/CatalogContext'
+import { useIntroVisible } from '../hooks/useIntroVisible'
 import type { AnimeStatus } from '../types'
 
-const statusOptions: Array<AnimeStatus | 'Todos'> = ['Todos', 'Clásico', 'Reciente', 'Próximamente']
+const statusOptions: Array<AnimeStatus | 'Todos'> = ['Todos', 'Estrenado', 'Al aire', 'Por estrenar']
 const labels: Record<AnimeStatus | 'Todos', string> = {
   Todos: 'Todo el catálogo',
+  Estrenado: 'Estrenados',
+  'Al aire': 'Al aire',
+  'En emisión': 'Al aire',
+  'Por estrenar': 'Por estrenar',
   Clásico: 'Clásicos',
   Reciente: 'Recientes',
   Próximamente: 'Próximamente',
 }
 
 export function Home() {
+  const showIntro = useIntroVisible()
+  const { animes } = useCatalog()
   const [query, setQuery] = useState('')
   const [genre, setGenre] = useState('Todos')
   const [status, setStatus] = useState<AnimeStatus | 'Todos'>('Todos')
+
+  const allGenres = useMemo(
+    () => Array.from(new Set(animes.flatMap((anime) => anime.genres))).sort(),
+    [animes],
+  )
 
   const filtered = useMemo(() => {
     const normalizedQuery = query.trim().toLowerCase()
     return animes.filter((anime) => {
       const matchesQuery =
         normalizedQuery === '' ||
-        anime.title.toLowerCase().includes(normalizedQuery) ||
-        anime.japaneseTitle.toLowerCase().includes(normalizedQuery) ||
-        anime.genres.some((item) => item.toLowerCase().includes(normalizedQuery))
+        [anime.title, anime.japaneseTitle, anime.romaji, anime.englishTitle, anime.studio, anime.creator, ...anime.genres]
+          .some((value) => value?.toLowerCase().includes(normalizedQuery))
       const matchesGenre = genre === 'Todos' || anime.genres.includes(genre)
       const matchesStatus = status === 'Todos' || anime.status === status
       return matchesQuery && matchesGenre && matchesStatus
     })
-  }, [query, genre, status])
+  }, [animes, query, genre, status])
 
   return (
     <div>
-      <section className="relative overflow-hidden border-b border-white/10 py-12 sm:py-16">
+      <section className={`relative overflow-hidden border-b border-white/10 ${showIntro ? 'py-12 sm:py-16' : 'py-5 sm:py-6'}`}>
         <div className="pointer-events-none absolute -top-40 left-1/2 h-96 w-96 -translate-x-1/2 rounded-full bg-violet-600/25 blur-3xl" />
         <div className="pointer-events-none absolute -bottom-40 right-0 h-80 w-80 rounded-full bg-cyan-500/15 blur-3xl" />
         <div className="relative mx-auto max-w-6xl px-4 text-center sm:px-6">
-          <p className="mb-4 text-xs font-bold uppercase tracking-[0.35em] text-cyan-300">Explora el universo</p>
-          <h1 className="text-4xl font-black tracking-tight text-white sm:text-5xl">
-            Tu próxima obsesión está aquí
-          </h1>
-          <p className="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-slate-300">
-            Clásicos, estrenos y títulos por venir. Busca, guarda y opina con otros fans.
-          </p>
+          {showIntro ? (
+            <>
+              <p className="mb-4 text-xs font-bold uppercase tracking-[0.35em] text-cyan-300">Explora el universo</p>
+              <h1 className="text-4xl font-black tracking-tight text-white sm:text-5xl">
+                Tu próxima obsesión está aquí
+              </h1>
+              <p className="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-slate-300">
+                Clásicos, estrenos y títulos por venir. Busca, guarda y opina con otros fans.
+              </p>
+            </>
+          ) : (
+            <h1 className="text-2xl font-black tracking-tight text-white sm:text-3xl">Explorar</h1>
+          )}
         </div>
       </section>
 

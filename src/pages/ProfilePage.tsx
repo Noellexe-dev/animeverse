@@ -4,7 +4,7 @@ import { MoreMenu } from '../components/MoreMenu'
 import { PostCard } from '../components/PostCard'
 import { ReviewCard } from '../components/ReviewCard'
 import { useAuth } from '../context/AuthContext'
-import { animes } from '../data/anime'
+import { useCatalog } from '../context/CatalogContext'
 import { useFollows, useProfile } from '../hooks/useFollows'
 import { useLibrary } from '../hooks/useLibrary'
 import { usePosts } from '../hooks/usePosts'
@@ -29,7 +29,8 @@ type ProfileTab = typeof tabs[number]['id']
 
 export function ProfilePage() {
   const { username } = useParams<{ username: string }>()
-  const { user, profile: myProfile, updateProfile, deleteAccount } = useAuth()
+  const { user, profile: myProfile, updateProfile, updateAvatar, removeAvatar, deleteAccount } = useAuth()
+  const { animes } = useCatalog()
   const { profile: viewedProfile } = useProfile(username)
   const { following, toggleFollow } = useFollows()
   const profile = username ? viewedProfile : myProfile
@@ -47,6 +48,8 @@ export function ProfilePage() {
   const [notice, setNotice] = useState<string | null>(null)
   const [filter, setFilter] = useState<LibraryStatus | 'todos'>('todos')
   const [editing, setEditing] = useState(false)
+  const [avatarFile, setAvatarFile] = useState<File | null>(null)
+  const [avatarPreview, setAvatarPreview] = useState<string | null>(null)
 
   if (username && !profile) {
     return <div className="mx-auto max-w-3xl px-4 py-20 text-center text-slate-400">Perfil no encontrado.</div>
@@ -63,14 +66,37 @@ export function ProfilePage() {
     setDisplayName(profile!.display_name ?? profile!.username)
     setBio(profile!.bio ?? '')
     setIsPublic(profile!.is_public)
+    setAvatarFile(null)
+    setAvatarPreview(profile!.avatar_url ?? null)
     setEditing(true)
   }
 
   async function saveProfile(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     const message = await updateProfile({ display_name: displayName, bio, is_public: isPublic })
-    setNotice(message ?? 'Perfil actualizado.')
-    if (!message) setEditing(false)
+    if (message) {
+      setNotice(message)
+      return
+    }
+    if (avatarFile) {
+      const avatarError = await updateAvatar(avatarFile)
+      if (avatarError) {
+        setNotice(avatarError)
+        return
+      }
+    }
+    setAvatarFile(null)
+    setAvatarPreview(null)
+    setNotice('Perfil actualizado.')
+    setEditing(false)
+  }
+
+  async function handleRemoveAvatar() {
+    const message = await removeAvatar()
+    setNotice(message ?? 'Foto de perfil quitada.')
+    setAvatarPreview(null)
+    setAvatarFile(null)
+    setEditing(false)
   }
 
   function handleDelete() {
@@ -83,9 +109,17 @@ export function ProfilePage() {
     <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6">
       <section className="rounded-3xl border border-white/10 bg-gradient-to-br from-violet-500/10 to-cyan-500/5 p-5 sm:p-8">
         <div className="flex flex-col gap-5 sm:flex-row sm:items-start">
-          <span className="mx-auto grid h-20 w-20 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-violet-600 to-cyan-500 text-3xl font-black text-white sm:mx-0">
-            {(profile.display_name ?? profile.username).slice(0, 1).toUpperCase()}
-          </span>
+          {profile.avatar_url ? (
+            <img
+              src={profile.avatar_url}
+              alt={`Foto de ${profile.display_name ?? profile.username}`}
+              className="mx-auto h-20 w-20 shrink-0 rounded-2xl border border-white/10 object-cover sm:mx-0"
+            />
+          ) : (
+            <span className="mx-auto grid h-20 w-20 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-violet-600 to-cyan-500 text-3xl font-black text-white sm:mx-0">
+              {(profile.display_name ?? profile.username).slice(0, 1).toUpperCase()}
+            </span>
+          )}
           <div className="min-w-0 flex-1 text-center sm:text-left">
             <h1 className="flex flex-wrap items-center justify-center gap-2 text-2xl font-black text-white sm:justify-start sm:text-3xl">
               {profile.display_name ?? profile.username}
@@ -130,6 +164,37 @@ export function ProfilePage() {
 
         {editing && (
           <form onSubmit={saveProfile} className="mt-6 space-y-4 rounded-2xl border border-white/10 bg-[#141423] p-5 text-left">
+            <div className="flex flex-wrap items-center gap-4 rounded-xl border border-white/10 bg-white/5 p-4">
+              {avatarPreview ? (
+                <img src={avatarPreview} alt="Vista previa" className="h-16 w-16 rounded-xl object-cover" />
+              ) : (
+                <span className="grid h-16 w-16 place-items-center rounded-xl bg-violet-600 text-2xl font-black text-white">
+                  {(displayName || profile.username).slice(0, 1).toUpperCase()}
+                </span>
+              )}
+              <div className="min-w-0 flex-1">
+                <p className="text-sm font-bold text-white">Foto de perfil</p>
+                <p className="text-xs text-slate-400">Elige una imagen. Se guarda al pulsar Guardar.</p>
+                <label className="mt-2 inline-block cursor-pointer rounded-full border border-white/15 px-4 py-2 text-xs text-slate-300 hover:bg-white/5">
+                  📷 Elegir foto
+                  <input
+                    type="file"
+                    accept="image/*"
+                    className="hidden"
+                    onChange={(event) => {
+                      const file = event.target.files?.[0] ?? null
+                      setAvatarFile(file)
+                      setAvatarPreview(file ? URL.createObjectURL(file) : profile.avatar_url ?? null)
+                    }}
+                  />
+                </label>
+                {profile.avatar_url && (
+                  <button type="button" onClick={() => void handleRemoveAvatar()} className="ml-2 text-xs text-rose-300 hover:underline">
+                    Quitar foto
+                  </button>
+                )}
+              </div>
+            </div>
             <label className="block">
               <span className="mb-2 block text-xs font-semibold uppercase text-slate-400">Nombre visible</span>
               <input value={displayName} onChange={(event) => setDisplayName(event.target.value)} className="w-full rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-white focus:border-violet-400 focus:outline-none" />

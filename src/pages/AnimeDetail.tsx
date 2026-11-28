@@ -2,7 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { AuthModal } from '../components/AuthModal'
 import { useAuth } from '../context/AuthContext'
-import { animes } from '../data/anime'
+import { useCatalog } from '../context/CatalogContext'
 import { useLibrary } from '../hooks/useLibrary'
 import { useReviews } from '../hooks/useReviews'
 import type { LibraryStatus } from '../types'
@@ -17,6 +17,7 @@ const statusOptions: Array<{ value: LibraryStatus; label: string }> = [
 
 export function AnimeDetail() {
   const { id } = useParams<{ id: string }>()
+  const { animes } = useCatalog()
   const anime = animes.find((item) => item.id === id)
   const { user } = useAuth()
   const { items, setAnimeStatus } = useLibrary()
@@ -66,8 +67,15 @@ export function AnimeDetail() {
         />
 
         <div>
-          <p className="text-xs font-bold uppercase tracking-[0.3em] text-cyan-300">{anime.japaneseTitle}</p>
+          <p className="text-xs font-bold uppercase tracking-[0.3em] text-cyan-300">
+            {anime.romaji || anime.japaneseTitle}
+          </p>
           <h1 className="mt-2 text-4xl font-black text-white sm:text-5xl">{anime.title}</h1>
+          {(anime.japaneseTitle || anime.englishTitle) && (
+            <p className="mt-2 text-sm text-slate-400">
+              {[anime.japaneseTitle, anime.englishTitle].filter(Boolean).join(' · ')}
+            </p>
+          )}
 
           <div className="mt-5 flex flex-wrap items-center gap-3 text-sm">
             <span className="rounded-full bg-amber-400/15 px-3 py-1 font-semibold text-amber-300">
@@ -79,6 +87,7 @@ export function AnimeDetail() {
             </span>
             <span className="rounded-full bg-white/5 px-3 py-1 text-slate-300">{anime.studio}</span>
             <span className="rounded-full bg-violet-500/20 px-3 py-1 text-violet-200">{anime.status}</span>
+            {anime.creator && <span className="rounded-full bg-white/5 px-3 py-1 text-slate-300">{anime.creator}</span>}
           </div>
 
           <p className="mt-7 leading-relaxed text-slate-300">{anime.synopsis}</p>

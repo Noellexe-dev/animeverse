@@ -30,6 +30,24 @@ export function Settings() {
           <span className="text-slate-500" aria-hidden="true">→</span>
         </Link>
 
+        <Link to="/perfil" className="flex items-center justify-between gap-4 rounded-2xl border border-white/10 bg-white/5 p-5 hover:border-violet-400/40">
+          <div>
+            <h2 className="font-bold text-white">Mi perfil y foto</h2>
+            <p className="mt-1 text-sm text-slate-400">Cambia tu nombre, tu biografía o la foto que quieras ponerte.</p>
+          </div>
+          <span className="text-slate-500" aria-hidden="true">→</span>
+        </Link>
+
+        {(profile?.role === 'admin' || profile?.role === 'mod') && (
+          <Link to="/catalogo" className="flex items-center justify-between gap-4 rounded-2xl border border-cyan-400/20 bg-cyan-500/5 p-5 hover:border-cyan-400/40">
+            <div>
+              <h2 className="font-bold text-white">Gestionar catálogo</h2>
+              <p className="mt-1 text-sm text-slate-400">Agrega, edita o quita animes y sus portadas.</p>
+            </div>
+            <span className="text-slate-500" aria-hidden="true">→</span>
+          </Link>
+        )}
+
         {profile?.role === 'admin' && (
           <Link to="/panel" className="flex items-center justify-between gap-4 rounded-2xl border border-amber-400/20 bg-amber-500/5 p-5 hover:border-amber-400/40">
             <div>

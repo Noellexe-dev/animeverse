@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client'
 import { HashRouter } from 'react-router-dom'
 import App from './App'
 import { AuthProvider } from './context/AuthContext'
+import { CatalogProvider } from './context/CatalogContext'
 import { NotificationsProvider } from './context/NotificationsContext'
 import './index.css'
 
@@ -16,7 +17,9 @@ createRoot(rootElement).render(
     <HashRouter>
       <AuthProvider>
         <NotificationsProvider>
-          <App />
+          <CatalogProvider>
+            <App />
+          </CatalogProvider>
         </NotificationsProvider>
       </AuthProvider>
     </HashRouter>

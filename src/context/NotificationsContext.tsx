@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react'
+import { useLocation } from 'react-router-dom'
 import { useAuth } from './AuthContext'
 import { fetchProfiles } from '../lib/profiles'
 import { supabase } from '../lib/supabase'
@@ -17,8 +18,8 @@ interface NotificationsContextValue {
   notifications: AppNotification[]
   hasUnread: boolean
   hasChatUnread: boolean
-  markAllRead: () => void
-  markChatsRead: () => void
+  dismissNotification: (id: string) => void
+  clearNotifications: () => void
 }
 
 const NotificationsContext = createContext<NotificationsContextValue | null>(null)
@@ -28,6 +29,39 @@ function storageKey(userId: string) {
 }
 function checkKey(userId: string) {
   return `animeverse:notifications:check:${userId}`
+}
+function dismissedKey(userId: string) {
+  return `animeverse:notifications:dismissed:${userId}`
+}
+
+function readDismissed(userId: string): Set<string> {
+  try {
+    const raw = localStorage.getItem(dismissedKey(userId))
+    const parsed = raw ? JSON.parse(raw) : []
+    return new Set(Array.isArray(parsed) ? (parsed as string[]) : [])
+  } catch {
+    return new Set()
+  }
+}
+
+function addDismissed(userId: string, ids: string[]) {
+  if (ids.length === 0) return
+  const set = readDismissed(userId)
+  for (const id of ids) set.add(id)
+  try {
+    localStorage.setItem(dismissedKey(userId), JSON.stringify(Array.from(set).slice(-200)))
+  } catch {
+    // almacenamiento no disponible
+  }
+}
+
+function sameTarget(href: string, pathname: string, search: string): boolean {
+  const [hrefPath, hrefQuery = ''] = href.split('?')
+  if (hrefPath !== pathname) return false
+  if (!hrefQuery) return true
+  const wanted = new URLSearchParams(hrefQuery)
+  const current = new URLSearchParams(search)
+  return Array.from(wanted.entries()).every(([key, value]) => current.get(key) === value)
 }
 
 function readStored(userId: string): AppNotification[] {
@@ -42,6 +76,7 @@ function readStored(userId: string): AppNotification[] {
 
 export function NotificationsProvider({ children }: { children: ReactNode }) {
   const { user } = useAuth()
+  const location = useLocation()
   const [notifications, setNotifications] = useState<AppNotification[]>([])
 
   const update = useCallback((change: (current: AppNotification[]) => AppNotification[]) => {
@@ -172,10 +207,13 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
       })
     }
 
-    if (found.length > 0) {
+    const dismissed = readDismissed(user.id)
+    const fresh = found.filter((item) => !dismissed.has(item.id))
+
+    if (fresh.length > 0) {
       update((current) => {
         const byId = new Map(current.map((item) => [item.id, item]))
-        for (const item of found) if (!byId.has(item.id)) byId.set(item.id, item)
+        for (const item of fresh) if (!byId.has(item.id)) byId.set(item.id, item)
         return Array.from(byId.values())
           .sort((a, b) => b.created_at.localeCompare(a.created_at))
           .slice(0, 40)
@@ -202,21 +240,35 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
     }
   }, [user?.id, check])
 
-  const markAllRead = useCallback(() => {
-    update((current) => current.map((item) => ({ ...item, read: true })))
-  }, [update])
+  const dismissMany = useCallback((ids: string[]) => {
+    if (!user || ids.length === 0) return
+    addDismissed(user.id, ids)
+    update((current) => current.filter((item) => !ids.includes(item.id)))
+  }, [update, user?.id])
 
-  const markChatsRead = useCallback(() => {
-    update((current) => current.map((item) => (item.kind === 'message' ? { ...item, read: true } : item)))
-  }, [update])
+  const dismissNotification = useCallback((id: string) => {
+    dismissMany([id])
+  }, [dismissMany])
+
+  const clearNotifications = useCallback(() => {
+    dismissMany(notifications.map((item) => item.id))
+  }, [dismissMany, notifications])
+
+  useEffect(() => {
+    if (!user || notifications.length === 0) return
+    const openedIds = notifications
+      .filter((item) => sameTarget(item.href, location.pathname, location.search))
+      .map((item) => item.id)
+    if (openedIds.length > 0) dismissMany(openedIds)
+  }, [location.pathname, location.search, notifications, user?.id, dismissMany])
 
   return (
     <NotificationsContext.Provider value={{
       notifications,
-      hasUnread: notifications.some((item) => !item.read),
-      hasChatUnread: notifications.some((item) => item.kind === 'message' && !item.read),
-      markAllRead,
-      markChatsRead,
+      hasUnread: notifications.length > 0,
+      hasChatUnread: notifications.some((item) => item.kind === 'message'),
+      dismissNotification,
+      clearNotifications,
     }}>
       {children}
     </NotificationsContext.Provider>

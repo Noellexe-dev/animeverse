@@ -1,16 +1,26 @@
-export type AnimeStatus = 'Clásico' | 'Reciente' | 'Próximamente'
+export type AnimeStatus =
+  | 'Clásico'
+  | 'Reciente'
+  | 'Próximamente'
+  | 'Estrenado'
+  | 'Al aire'
+  | 'En emisión'
+  | 'Por estrenar'
 export type LibraryStatus = 'favorito' | 'viendo' | 'visto'
 
 export interface Anime {
   id: string
   title: string
   japaneseTitle: string
+  romaji?: string | null
+  englishTitle?: string | null
   synopsis: string
   genres: string[]
   year: number
   episodes: number
   rating: number
   studio: string
+  creator?: string | null
   image: string
   status: AnimeStatus
 }

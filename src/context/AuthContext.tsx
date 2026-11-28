@@ -15,6 +15,8 @@ interface AuthContextValue {
   signOut: () => Promise<void>
   deleteAccount: () => Promise<void>
   updateProfile: (patch: Partial<Pick<Profile, 'display_name' | 'bio' | 'is_public' | 'avatar_url'>>) => Promise<string | null>
+  updateAvatar: (file: File) => Promise<string | null>
+  removeAvatar: () => Promise<string | null>
   refreshProfile: () => Promise<void>
   claimAdmin: () => Promise<string>
 }
@@ -131,6 +133,23 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return null
   }, [session, refreshProfile])
 
+  const updateAvatar = useCallback(async (file: File): Promise<string | null> => {
+    if (!supabase || !session?.user) return 'Debes iniciar sesión.'
+    const extension = file.name.split('.').pop()?.toLowerCase() || 'jpg'
+    const path = `avatars/${session.user.id}/${Date.now()}.${extension}`
+    const { error: uploadError } = await supabase.storage.from('post-images').upload(path, file, {
+      contentType: file.type,
+      upsert: true,
+    })
+    if (uploadError) return `No se pudo subir la foto: ${uploadError.message}`
+    const url = supabase.storage.from('post-images').getPublicUrl(path).data.publicUrl
+    return updateProfile({ avatar_url: url })
+  }, [session, updateProfile])
+
+  const removeAvatar = useCallback(async (): Promise<string | null> => {
+    return updateProfile({ avatar_url: null })
+  }, [updateProfile])
+
   return (
     <AuthContext.Provider
       value={{
@@ -145,6 +164,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         signOut,
         deleteAccount,
         updateProfile,
+        updateAvatar,
+        removeAvatar,
         refreshProfile,
         claimAdmin,
       }}

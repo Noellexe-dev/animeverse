@@ -5,7 +5,7 @@ import { MoreMenu } from '../components/MoreMenu'
 import { PostCard } from '../components/PostCard'
 import { ReviewCard } from '../components/ReviewCard'
 import { useAuth } from '../context/AuthContext'
-import { animes } from '../data/anime'
+import { useCatalog } from '../context/CatalogContext'
 import { useFollows } from '../hooks/useFollows'
 import { useIntroVisible } from '../hooks/useIntroVisible'
 import { usePosts } from '../hooks/usePosts'
@@ -22,6 +22,7 @@ interface FeedItem {
 
 export function Community() {
   const { user } = useAuth()
+  const { animes } = useCatalog()
   const showIntro = useIntroVisible()
   const [searchParams] = useSearchParams()
   const highlightedPost = searchParams.get('post')
@@ -46,13 +47,13 @@ export function Community() {
 
   const visiblePosts = posts.filter((post) => {
     if (tag && !parseHashtags(post.text).includes(tag)) return false
-    const animeTitle = animes.find((item) => item.id === post.anime_id)?.title
-    return matches(post.text, post.author?.display_name, post.author?.username, animeTitle, ...parseHashtags(post.text))
+    const anime = animes.find((item) => item.id === post.anime_id)
+    return matches(post.text, post.author?.display_name, post.author?.username, anime?.title, anime?.romaji, anime?.englishTitle, ...parseHashtags(post.text))
   })
 
   const visibleReviews = reviews.filter((review) => {
-    const animeTitle = animes.find((item) => item.id === review.anime_id)?.title
-    return matches(review.text, review.author?.display_name, review.author?.username, animeTitle)
+    const anime = animes.find((item) => item.id === review.anime_id)
+    return matches(review.text, review.author?.display_name, review.author?.username, anime?.title, anime?.romaji, anime?.englishTitle)
   })
 
   const visiblePeople = people.filter((person) =>

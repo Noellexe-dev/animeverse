@@ -1,12 +1,12 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { Footer } from './components/Footer'
 import { Header } from './components/Header'
 import { Welcome } from './components/Welcome'
 import { useAuth } from './context/AuthContext'
-import { useNotifications } from './context/NotificationsContext'
 import { AdminPanel } from './pages/AdminPanel'
 import { AnimeDetail } from './pages/AnimeDetail'
+import { CatalogPanel } from './pages/CatalogPanel'
 import { Chats } from './pages/Chats'
 import { Community } from './pages/Community'
 import { Home } from './pages/Home'
@@ -17,15 +17,10 @@ import { Settings } from './pages/Settings'
 
 export default function App() {
   const { loading, user } = useAuth()
-  const { markChatsRead } = useNotifications()
   const [entered, setEntered] = useState(false)
   const location = useLocation()
 
   const isChats = location.pathname === '/chats'
-
-  useEffect(() => {
-    if (isChats && user) markChatsRead()
-  }, [isChats, user?.id, markChatsRead])
 
   if (loading) {
     return (
@@ -58,6 +53,7 @@ export default function App() {
           <Route path="/ayuda" element={<Reports />} />
           <Route path="/ajustes" element={<Settings />} />
           <Route path="/panel" element={<AdminPanel />} />
+          <Route path="/catalogo" element={<CatalogPanel />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </main>

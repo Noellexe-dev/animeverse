@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { animes } from '../data/anime'
+import { useCatalog } from '../context/CatalogContext'
 import type { AnimeReview } from '../types'
 import { timeAgo } from '../utils/format'
 
@@ -8,17 +8,24 @@ interface ReviewCardProps {
 }
 
 export function ReviewCard({ review }: ReviewCardProps) {
+  const { animes } = useCatalog()
   const anime = animes.find((item) => item.id === review.anime_id)
 
   return (
     <article className="rounded-2xl border border-white/10 bg-white/5 p-5">
       <header className="flex items-start gap-3">
-        <Link
-          to={review.author ? `/perfil/${review.author.username}` : '/perfil'}
-          className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-gradient-to-br from-violet-600 to-cyan-500 font-bold text-white"
-        >
-          {(review.author?.display_name ?? review.author?.username ?? '?').slice(0, 1).toUpperCase()}
-        </Link>
+        {review.author?.avatar_url ? (
+          <Link to={`/perfil/${review.author.username}`} className="shrink-0">
+            <img src={review.author.avatar_url} alt="" className="h-10 w-10 rounded-full object-cover" />
+          </Link>
+        ) : (
+          <Link
+            to={review.author ? `/perfil/${review.author.username}` : '/perfil'}
+            className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-gradient-to-br from-violet-600 to-cyan-500 font-bold text-white"
+          >
+            {(review.author?.display_name ?? review.author?.username ?? '?').slice(0, 1).toUpperCase()}
+          </Link>
+        )}
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
             <Link

@@ -1,6 +1,14 @@
-# ANIMEVERSE V4.2
+# ANIMEVERSE V5
 
-Catálogo real de animes + red social para fans, con cuentas, perfiles, chats, opiniones con estrellas y panel de administración. React + Vite + TypeScript + Tailwind + Supabase. Publicado en GitHub Pages en `/animeverse/`.
+Catálogo real de animes + red social para fans, con fotos de perfil, portadas editables, chats, opiniones con estrellas y panel de administración. React + Vite + TypeScript + Tailwind + Supabase. Publicado en GitHub Pages en `/animeverse/`.
+
+## Cambios de la V5
+
+- **Avisos que se borran al abrirlos**: si abres un aviso de chat se borra solo ese chat; si abres uno de publicación se borra al verla. Si no lo abres, sigue esperando. Sin números, solo el punto rojo.
+- **Foto de perfil propia**: en **Mi perfil → Editar perfil → Elegir foto**. Se ve en tu perfil, publicaciones, opiniones y chats. También puedes quitarla.
+- **Portadas del catálogo**: la administradora o un mod puede subir una imagen para cada anime desde **Ajustes → Gestionar catálogo**.
+- **Panel de catálogo solo para admin/mods**: agregar, editar y quitar animes. Nombre e imagen son obligatorios; rōmaji, japonés, inglés, estado (estrenado / al aire / por estrenar), año, capítulos, creador, géneros y sinopsis son opcionales y se pueden cambiar después.
+- **Catálogo en Supabase**: al pulsar **Traer catálogo inicial** se copian los 43 animes y desde entonces se editan desde la web, sin tocar código.
 
 ## Cambios de la V4.2
 
@@ -10,7 +18,7 @@ Catálogo real de animes + red social para fans, con cuentas, perfiles, chats, o
 - **Chats a pantalla completa**: ocupan todo el espacio menos la barra superior (logo, Explorar, Comunidad, Mensajes, perfil). Scroll independiente y salto automático al último mensaje.
 - **Regalos en chats**: botón 🎁 con 8 regalos (🌸 🍜 ⭐ 🎀 🍡 🐱 💫 🍰) con animación. Se guardan como mensajes y se borran a los 7 días igual que el resto.
 - **Descripciones temporales**: los visitantes siempre ven los textos completos. Las cuentas registradas los ven solo durante **3 horas** desde su primera visita; después queda el título corto: **Explorar**, **Comunidad** y **Mensajes**.
-- **Notificaciones**: campana 🔔 con avisos de nuevos seguidores, comentarios, likes, respuestas y mensajes. Punto rojo en la campana y en **Mensajes** (sin números). Se marcan como leídas al abrir la campana o al entrar a chats.
+- **Notificaciones**: campana 🔔 con avisos de nuevos seguidores, comentarios, likes, respuestas y mensajes. Punto rojo en la campana y en **Mensajes** (sin números). En V5 se borran al abrir el destino (ver cambios de la V5).
 - **Extras**: al venir desde una notificación, la publicación se resalta y se desplaza hasta ella. No se muestra cantidad de seguidores.
 
 ## Cambios de la V4
@@ -34,10 +42,11 @@ Se mantienen: bienvenida, entrada como visitante, catálogo de 43 animes, opinio
 1. Abre tu proyecto en **https://supabase.com**.
 2. **SQL Editor → New query** → pega `SUPABASE-SETUP-V2.sql` → **Run** → **Success** (si ya lo corriste, omítelo).
 3. **SQL Editor → New query** → pega `SUPABASE-ADMIN-V3.sql` → **Run** → **Success**.
-4. Abre directamente **https://supabase.com/dashboard/project/ewvqsovfnokdsatadaud/auth/providers**.
-5. Clic en **Email** → apaga **Confirm email** → **Save**. Esto evita el error `email rate limit exceeded`.
-6. En **Authentication → Settings**, deja activado **Allow new users to sign up**.
-7. Para ser administradora: entra a la web con tu cuenta y en `#/panel` pulsa **Reclamar administración**. Si ya existe una admin, en **Table Editor → profiles → tu fila → `role` = `admin`** (visual, sin código).
+4. **SQL Editor → New query** → pega `SUPABASE-CATALOG-V5.sql` → **Run** → **Success**. (Si V2 o V3 ya dieron Success, no los repitas.)
+5. Abre directamente **https://supabase.com/dashboard/project/ewvqsovfnokdsatadaud/auth/providers**.
+6. Clic en **Email** → apaga **Confirm email** → **Save**. Esto evita el error `email rate limit exceeded`.
+7. En **Authentication → Settings**, deja activado **Allow new users to sign up**.
+8. Para ser administradora: entra a la web con tu cuenta y en `#/panel` pulsa **Reclamar administración**. Si ya existe una admin, en **Table Editor → profiles → tu fila → `role` = `admin`** (visual, sin código).
 
 > La Project URL y la publishable key ya están escritas en `src/lib/supabase.ts`. No hay secretos nuevos.
 
@@ -49,16 +58,16 @@ Opcional: si quieres arreglar también la base de datos, ejecuta `SUPABASE-FIX-V
 
 ## Subir a GitHub
 
-1. Abre la carpeta `ANIMEVERSE-V4-LISTO` (al mismo nivel que esta). También incluye `SUPABASE-FIX-V4.sql` (opcional).
+1. Abre la carpeta `ANIMEVERSE-V4-LISTO` (al mismo nivel que esta). Ya trae el nuevo `SUPABASE-CATALOG-V5.sql`.
 2. GitHub → tu repo `Noellexe-dev/animeverse` → **Add file → Upload files**.
 3. Arrastra **todo el contenido** de esa carpeta.
-4. Mensaje: `ANIMEVERSE V4.2: notificaciones, buscador, regalos y perfil por pestañas`.
+4. Mensaje: `ANIMEVERSE V5: avisos al abrir, foto de perfil y catálogo editable`.
 5. **Commit changes**.
-6. **Delete file** (en la web de GitHub) en estos 3 archivos que ya no se usan:
+6. Si todavía están en el repo, **Delete file** (en la web de GitHub) en estos 3 archivos que ya no se usan:
    - `src/pages/Favorites.tsx`
    - `src/context/FavoritesContext.tsx`
    - `src/hooks/useFavorites.ts`
-   (Puedes entrar directo a `https://github.com/Noellexe-dev/animeverse/blob/main/src/pages/Favorites.tsx` y pulsar el icono de basura; repite para los otros dos.)
+   (Entra a `https://github.com/Noellexe-dev/animeverse/blob/main/src/pages/Favorites.tsx` y pulsa el icono de basura; repite para los otros dos. Si ya los borraste, salta este paso.)
 7. **Actions** → espera el ✔ verde.
 8. Abre `https://noellexe-dev.github.io/animeverse/` y recarga con **Ctrl + Mayús + R**.
 

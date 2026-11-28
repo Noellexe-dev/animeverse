@@ -2,7 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { MoreMenu } from './MoreMenu'
 import { useAuth } from '../context/AuthContext'
-import { animes } from '../data/anime'
+import { useCatalog } from '../context/CatalogContext'
 import type { Post } from '../types'
 import { renderTextWithHashtags, timeAgo } from '../utils/format'
 
@@ -16,6 +16,7 @@ interface PostCardProps {
 
 export function PostCard({ post, onLike, onComment, onDelete, onTagClick }: PostCardProps) {
   const { user } = useAuth()
+  const { animes } = useCatalog()
   const [comment, setComment] = useState('')
   const [showComments, setShowComments] = useState(false)
   const anime = post.anime_id ? animes.find((item) => item.id === post.anime_id) : null
@@ -31,9 +32,15 @@ export function PostCard({ post, onLike, onComment, onDelete, onTagClick }: Post
   return (
     <article className="rounded-2xl border border-white/10 bg-white/5 p-5">
       <header className="flex items-start gap-3">
-        <Link to={post.author ? `/perfil/${post.author.username}` : '/perfil'} className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-gradient-to-br from-violet-600 to-cyan-500 font-bold text-white">
-          {(post.author?.display_name ?? post.author?.username ?? '?').slice(0, 1).toUpperCase()}
-        </Link>
+        {post.author?.avatar_url ? (
+          <Link to={`/perfil/${post.author.username}`} className="shrink-0">
+            <img src={post.author.avatar_url} alt="" className="h-11 w-11 rounded-full object-cover" />
+          </Link>
+        ) : (
+          <Link to={post.author ? `/perfil/${post.author.username}` : '/perfil'} className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-gradient-to-br from-violet-600 to-cyan-500 font-bold text-white">
+            {(post.author?.display_name ?? post.author?.username ?? '?').slice(0, 1).toUpperCase()}
+          </Link>
+        )}
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
             <Link to={post.author ? `/perfil/${post.author.username}` : '/perfil'} className="font-bold text-white hover:text-violet-300">

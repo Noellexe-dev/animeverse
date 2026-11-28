@@ -14,7 +14,7 @@ function giftFrom(text: string) {
 export function Chats() {
   const { user } = useAuth()
   const showIntro = useIntroVisible()
-  const [searchParams] = useSearchParams()
+  const [searchParams, setSearchParams] = useSearchParams()
   const { contacts, messages, loading, activeId, setActiveId, sendMessage } = useChats()
   const [text, setText] = useState('')
   const [notice, setNotice] = useState<string | null>(null)
@@ -84,12 +84,16 @@ export function Chats() {
                 <button
                   key={contact.id}
                   type="button"
-                  onClick={() => { setActiveId(contact.id); setNotice(null) }}
+                  onClick={() => { setActiveId(contact.id); setSearchParams({ con: contact.id }); setNotice(null) }}
                   className={`flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left transition-colors ${activeId === contact.id ? 'bg-violet-600/30' : 'hover:bg-white/5'}`}
                 >
-                  <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-violet-600 text-sm font-bold text-white">
-                    {(contact.display_name ?? contact.username).slice(0, 1).toUpperCase()}
-                  </span>
+                  {contact.avatar_url ? (
+                    <img src={contact.avatar_url} alt="" className="h-9 w-9 shrink-0 rounded-full object-cover" />
+                  ) : (
+                    <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-violet-600 text-sm font-bold text-white">
+                      {(contact.display_name ?? contact.username).slice(0, 1).toUpperCase()}
+                    </span>
+                  )}
                   <span className="min-w-0 flex-1 truncate text-sm text-white">{contact.display_name ?? contact.username}</span>
                   {contact.is_verified && <span className="text-xs text-cyan-300">✓</span>}
                 </button>
@@ -105,9 +109,13 @@ export function Chats() {
             {selected ? (
               <>
                 <header className="flex shrink-0 items-center gap-3 border-b border-white/10 px-4 py-3">
-                  <span className="grid h-9 w-9 place-items-center rounded-full bg-violet-600 text-sm font-bold text-white">
-                    {(selected.display_name ?? selected.username).slice(0, 1).toUpperCase()}
-                  </span>
+                  {selected.avatar_url ? (
+                    <img src={selected.avatar_url} alt="" className="h-9 w-9 rounded-full object-cover" />
+                  ) : (
+                    <span className="grid h-9 w-9 place-items-center rounded-full bg-violet-600 text-sm font-bold text-white">
+                      {(selected.display_name ?? selected.username).slice(0, 1).toUpperCase()}
+                    </span>
+                  )}
                   <div className="min-w-0">
                     <p className="truncate font-bold text-white">{selected.display_name ?? selected.username}</p>
                     <p className="text-xs text-slate-500">@{selected.username} · últimos 7 días</p>

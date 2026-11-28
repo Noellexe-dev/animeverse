@@ -22,7 +22,7 @@ const iconFor = {
 
 export function Header() {
   const { user, profile, signOut } = useAuth()
-  const { notifications, hasUnread, hasChatUnread, markAllRead } = useNotifications()
+  const { notifications, hasUnread, hasChatUnread, dismissNotification, clearNotifications } = useNotifications()
   const [showAuth, setShowAuth] = useState(false)
   const [showBell, setShowBell] = useState(false)
   const bellRef = useRef<HTMLDivElement>(null)
@@ -41,7 +41,6 @@ export function Header() {
 
   function openBell() {
     setShowBell((value) => !value)
-    if (!showBell) markAllRead()
   }
 
   return (
@@ -83,13 +82,14 @@ export function Header() {
                 <div className="absolute right-0 z-50 mt-2 w-[min(22rem,calc(100vw-2rem))] overflow-hidden rounded-2xl border border-white/15 bg-[#1b1b2b] shadow-2xl shadow-black/60">
                   <div className="flex items-center justify-between border-b border-white/10 px-4 py-3">
                     <h2 className="font-bold text-white">Notificaciones</h2>
-                    <button type="button" onClick={markAllRead} className="text-xs text-slate-400 hover:text-violet-300">Marcar leídas</button>
+                    <button type="button" onClick={clearNotifications} className="text-xs text-slate-400 hover:text-violet-300">Borrar todo</button>
                   </div>
                   <div className="max-h-80 overflow-y-auto">
                     {notifications.length > 0 ? notifications.map((item) => (
                       <Link
                         key={item.id}
                         to={item.href}
+                        onClick={() => dismissNotification(item.id)}
                         className="flex items-start gap-3 border-b border-white/5 px-4 py-3 text-sm text-slate-200 hover:bg-white/5"
                       >
                         <span className="text-lg leading-none">{iconFor[item.kind]}</span>
@@ -120,8 +120,14 @@ export function Header() {
           )}
           {user ? (
             <>
-              <NavLink to="/perfil" className={linkClass}>
-                {profile?.display_name ?? profile?.username ?? 'Mi perfil'}
+              <NavLink
+                to="/perfil"
+                className={({ isActive }) => `${linkClass({ isActive })} flex items-center gap-2`}
+              >
+                {profile?.avatar_url && (
+                  <img src={profile.avatar_url} alt="" className="h-6 w-6 rounded-full object-cover" />
+                )}
+                <span>{profile?.display_name ?? profile?.username ?? 'Mi perfil'}</span>
               </NavLink>
               <button type="button" onClick={() => void signOut()} className="rounded-full px-3 py-2 text-xs text-slate-500 hover:text-rose-300 sm:px-4">
                 Salir
