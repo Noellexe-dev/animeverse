@@ -47,7 +47,7 @@ export function ThemePicker({ compact = false }: ThemePickerProps) {
                 key={option.id}
                 type="button"
                 onClick={() => setTheme(option.id)}
-                className={`rounded-2xl border p-3 text-left transition-colors ${
+                className={`rounded-2xl border p-2.5 text-left transition-colors sm:p-3 ${
                   active
                     ? 'border-violet-400 bg-violet-500/15'
                     : 'border-white/10 bg-white/5 hover:border-violet-400/40'
@@ -55,7 +55,7 @@ export function ThemePicker({ compact = false }: ThemePickerProps) {
               >
                 <span className="block text-xl" aria-hidden="true">{option.emoji}</span>
                 <span className="mt-1 block text-sm font-bold text-white">{option.label}</span>
-                <span className="mt-0.5 block text-[11px] text-slate-400">{option.hint}</span>
+                <span className={`mt-0.5 block text-[11px] text-slate-400 ${compact ? 'hidden sm:block' : ''}`}>{option.hint}</span>
               </button>
             )
           })}

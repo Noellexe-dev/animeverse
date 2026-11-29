@@ -154,15 +154,15 @@ export function Community() {
         )}
       </div>
 
-      <div className="mb-5 mt-5 flex flex-wrap items-center gap-2">
-        <button type="button" onClick={() => { setTab('general'); setTag(null) }} className={`rounded-full px-5 py-2 text-sm font-bold ${tab === 'general' ? 'bg-gradient-to-r from-violet-600 to-cyan-500 text-white' : 'border border-white/10 text-slate-300'}`}>
+      <div className="no-scrollbar mb-5 mt-5 flex gap-2 overflow-x-auto pb-1">
+        <button type="button" onClick={() => { setTab('general'); setTag(null) }} className={`shrink-0 rounded-full px-4 py-2 text-sm font-bold ${tab === 'general' ? 'bg-gradient-to-r from-violet-600 to-cyan-500 text-white' : 'border border-white/10 text-slate-300'}`}>
           General
         </button>
-        <button type="button" onClick={() => { setTab('siguiendo'); setTag(null) }} className={`rounded-full px-5 py-2 text-sm font-bold ${tab === 'siguiendo' ? 'bg-violet-600 text-white' : 'border border-white/10 text-slate-300'}`}>
+        <button type="button" onClick={() => { setTab('siguiendo'); setTag(null) }} className={`shrink-0 rounded-full px-4 py-2 text-sm font-bold ${tab === 'siguiendo' ? 'bg-violet-600 text-white' : 'border border-white/10 text-slate-300'}`}>
           Siguiendo
         </button>
         {hashtags.slice(0, 5).map((item) => (
-          <button key={item} type="button" onClick={() => setTag(tag === item ? null : item)} className={`rounded-full px-4 py-2 text-sm font-bold ${tag === item ? 'bg-cyan-600 text-white' : 'border border-white/10 text-cyan-300'}`}>
+          <button key={item} type="button" onClick={() => setTag(tag === item ? null : item)} className={`shrink-0 rounded-full px-4 py-2 text-sm font-bold ${tag === item ? 'bg-cyan-600 text-white' : 'border border-white/10 text-cyan-300'}`}>
             {item}
           </button>
         ))}
@@ -254,7 +254,7 @@ export function Community() {
           <form
             onSubmit={handleSubmit}
             onClick={(event) => event.stopPropagation()}
-            className="w-full max-w-md rounded-3xl border border-violet-400/30 bg-[var(--av-surface-2)] p-5 shadow-2xl shadow-black/70"
+            className="no-scrollbar safe-bottom max-h-[85dvh] w-full max-w-md overflow-y-auto rounded-3xl border border-violet-400/30 bg-[var(--av-surface-2)] p-5 shadow-2xl shadow-black/70"
           >
             <div className="flex items-center justify-between">
               <h2 className="text-lg font-bold text-white">Nueva publicación</h2>
@@ -288,7 +288,7 @@ export function Community() {
           type="button"
           onClick={openComposer}
           aria-label="Nueva publicación"
-          className="fixed bottom-6 right-6 z-40 grid h-14 w-14 place-items-center rounded-full bg-gradient-to-br from-violet-600 to-cyan-500 text-3xl font-light leading-none text-white shadow-2xl shadow-violet-900/60 transition-transform hover:scale-110"
+          className="fixed bottom-[calc(1rem+env(safe-area-inset-bottom))] right-4 z-40 grid h-14 w-14 place-items-center rounded-full bg-gradient-to-br from-violet-600 to-cyan-500 text-3xl font-light leading-none text-white shadow-2xl shadow-violet-900/60 transition-transform hover:scale-110 sm:bottom-6 sm:right-6"
         >
           +
         </button>

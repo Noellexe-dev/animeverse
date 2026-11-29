@@ -8,6 +8,8 @@ Catálogo amplio de animes importado desde AniList + red social para fans, con f
 - **Cada estilo en 3 modos**: **Blanco**, **Negro** o **Sistema** (sigue el ajuste de tu dispositivo).
 - **Dónde cambiarlo**: botón 🎨 en la barra superior (disponible también para visitantes) o en **⚙ Ajustes → Personaliza la página**.
 - **Preferencia por navegador**: se guarda sola en este dispositivo. No pide cuenta, no necesita SQL nuevo y no muestra contadores.
+- **Instalable como app**: en el celular, menú del navegador → **Añadir a pantalla de inicio**. Abre a pantalla completa con icono propio. Necesita internet para los datos (Supabase/AniList).
+- **Cómoda en el celular**: cabecera compacta, botones fáciles de tocar, pestañas que se deslizan, tarjetas más pequeñas, chats con lista de amigos horizontal y sin saltos raros al escribir. Respeta la zona segura del iPhone.
 
 ## Cambios de la V6
 
@@ -76,7 +78,7 @@ Opcional: si quieres arreglar también la base de datos, ejecuta `SUPABASE-FIX-V
 1. Abre la carpeta `ANIMEVERSE-V4-LISTO` (al mismo nivel que esta). Ya trae los SQL de la V2 a la V6.
 2. GitHub → tu repo `Noellexe-dev/animeverse` → **Add file → Upload files**.
 3. Arrastra **todo el contenido** de esa carpeta.
-4. Mensaje: `ANIMEVERSE V7: 8 temas visuales con modo blanco, negro y sistema`.
+4. Mensaje: `ANIMEVERSE V7: temas, app instalable y diseño cómodo en celular`.
 5. **Commit changes**.
 6. Si todavía están en el repo, **Delete file** (en la web de GitHub) en estos 3 archivos que ya no se usan:
    - `src/pages/Favorites.tsx`

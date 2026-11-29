@@ -326,6 +326,7 @@
 @layer base {
   html {
     scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
   }
 
   body {
@@ -344,6 +345,38 @@
     background-color: color-mix(in oklab, var(--accent) 40%, transparent);
     color: var(--c-white);
   }
+
+  button,
+  a {
+    -webkit-tap-highlight-color: transparent;
+  }
+}
+
+/* En celular, los campos con letra pequeña hacen que iOS agrande la pantalla.
+   Forzar 16 px evita ese salto incómodo al escribir. */
+@media (max-width: 640px) {
+  input,
+  textarea,
+  select {
+    font-size: 16px !important;
+  }
+}
+
+/* El contenido respeta la zona segura del iPhone cuando se abre como app. */
+.site-header {
+  padding-top: env(safe-area-inset-top);
+}
+
+.safe-bottom {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
 }
 
 /* Toques de personalidad por estilo. Se aplican fuera de @layer para que

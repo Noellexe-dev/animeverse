@@ -63,14 +63,14 @@ export function AnimeDetail() {
         <img
           src={anime.image}
           alt={`Póster de ${anime.title}`}
-          className="mx-auto w-full max-w-[280px] rounded-2xl border border-white/10 shadow-2xl shadow-black/40"
+          className="mx-auto w-full max-w-[220px] rounded-2xl border border-white/10 shadow-2xl shadow-black/40 sm:max-w-[280px]"
         />
 
         <div>
           <p className="text-xs font-bold uppercase tracking-[0.3em] text-cyan-300">
             {anime.romaji || anime.japaneseTitle}
           </p>
-          <h1 className="mt-2 text-4xl font-black text-white sm:text-5xl">{anime.title}</h1>
+          <h1 className="mt-2 text-3xl font-black text-white sm:text-5xl">{anime.title}</h1>
           {(anime.japaneseTitle || anime.englishTitle) && (
             <p className="mt-2 text-sm text-slate-400">
               {[anime.japaneseTitle, anime.englishTitle].filter(Boolean).join(' · ')}
@@ -163,7 +163,7 @@ export function AnimeDetail() {
                       </Link>
                       <p className="text-xs text-slate-500">{timeAgo(review.created_at)}</p>
                     </div>
-                    <span className="ml-auto text-amber-300">{'★'.repeat(review.rating)}{'☆'.repeat(5 - review.rating)}</span>
+                    <span className="ml-auto whitespace-nowrap text-xs text-amber-300 sm:text-sm">{'★'.repeat(review.rating)}{'☆'.repeat(5 - review.rating)}</span>
                   </div>
                   {review.text && <p className="mt-4 leading-relaxed text-slate-300">{review.text}</p>}
                   {review.user_id === user?.id && (
@@ -180,7 +180,7 @@ export function AnimeDetail() {
             )}
           </div>
 
-          <aside className="h-fit rounded-2xl border border-violet-400/20 bg-white/5 p-5">
+          <aside className="order-first h-fit rounded-2xl border border-violet-400/20 bg-white/5 p-5 lg:order-none">
             <h3 className="font-bold text-white">{myReview ? 'Editar mi opinión' : 'Deja tu opinión'}</h3>
             {user ? (
               <form onSubmit={handleReview} className="mt-4">
@@ -191,7 +191,7 @@ export function AnimeDetail() {
                       type="button"
                       onClick={() => setRating(star)}
                       aria-label={`${star} estrellas`}
-                      className={`text-2xl ${star <= rating ? 'text-amber-300' : 'text-slate-600'}`}
+                      className={`p-1 text-2xl sm:p-0 ${star <= rating ? 'text-amber-300' : 'text-slate-600'}`}
                     >
                       ★
                     </button>

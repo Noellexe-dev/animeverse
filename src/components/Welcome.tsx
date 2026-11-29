@@ -11,15 +11,15 @@ export function Welcome({ onEnter }: WelcomeProps) {
   const [showAuth, setShowAuth] = useState(false)
 
   return (
-    <div className="fixed inset-0 z-50 overflow-y-auto bg-[var(--av-bg)]">
+    <div className="fixed inset-0 z-50 overflow-x-hidden overflow-y-auto bg-[var(--av-bg)]">
       <div className="pointer-events-none absolute -top-40 left-1/2 h-[28rem] w-[28rem] -translate-x-1/2 rounded-full bg-violet-600/30 blur-3xl" />
       <div className="pointer-events-none absolute -bottom-40 right-0 h-[24rem] w-[24rem] rounded-full bg-cyan-500/20 blur-3xl" />
-      <div className="relative mx-auto flex min-h-full max-w-3xl flex-col items-center justify-center px-6 py-16 text-center">
+      <div className="safe-bottom relative mx-auto flex min-h-full max-w-3xl flex-col items-center justify-center px-5 py-10 text-center sm:px-6 sm:py-16">
         <span className="grid h-16 w-16 place-items-center rounded-2xl bg-gradient-to-br from-violet-500 to-cyan-400 text-2xl font-black text-white shadow-lg shadow-violet-900/50">
           A
         </span>
         <p className="mt-8 text-xs font-bold uppercase tracking-[0.4em] text-cyan-300">Bienvenido a</p>
-        <h1 className="mt-3 text-5xl font-black tracking-tight text-white sm:text-7xl">
+        <h1 className="mt-3 text-4xl font-black tracking-tight text-white sm:text-7xl">
           ANIME<span className="bg-gradient-to-r from-violet-400 to-cyan-300 bg-clip-text text-transparent">VERSE</span>
         </h1>
         <p className="mt-6 max-w-xl text-lg leading-relaxed text-slate-300">

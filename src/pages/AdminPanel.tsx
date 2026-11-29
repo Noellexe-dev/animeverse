@@ -54,9 +54,9 @@ export function AdminPanel() {
         <Link to="/" className="rounded-full border border-white/15 px-5 py-2.5 text-sm text-slate-300 hover:bg-white/5">← Volver a la web</Link>
       </div>
 
-      <div className="mt-8 flex flex-wrap gap-2">
+      <div className="no-scrollbar mt-8 flex gap-2 overflow-x-auto pb-1">
         {tabs.map((item) => (
-          <button key={item.value} type="button" onClick={() => setTab(item.value)} className={`rounded-full px-4 py-2 text-sm font-bold ${tab === item.value ? 'bg-gradient-to-r from-violet-600 to-cyan-500 text-white' : 'border border-white/10 text-slate-300 hover:bg-white/5'}`}>
+          <button key={item.value} type="button" onClick={() => setTab(item.value)} className={`shrink-0 rounded-full px-4 py-2 text-sm font-bold ${tab === item.value ? 'bg-gradient-to-r from-violet-600 to-cyan-500 text-white' : 'border border-white/10 text-slate-300 hover:bg-white/5'}`}>
             {item.label}
           </button>
         ))}
@@ -150,7 +150,7 @@ export function AdminPanel() {
                   {item.post_text && <p className="mt-2 rounded-xl bg-white/5 px-4 py-3 text-xs text-slate-400">Post: “{item.post_text}”</p>}
                   {item.admin_reply && <p className="mt-3 rounded-xl bg-cyan-500/10 px-4 py-3 text-sm text-cyan-200">Tu respuesta: {item.admin_reply}</p>}
                   <div className="mt-4 flex flex-wrap gap-2">
-                    <input value={reply[item.id] ?? ''} onChange={(event) => setReply((current) => ({ ...current, [item.id]: event.target.value }))} placeholder="Escribe tu respuesta…" className="min-w-[200px] flex-1 rounded-xl border border-white/10 bg-[var(--av-surface)] px-4 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-violet-400 focus:outline-none" />
+                    <input value={reply[item.id] ?? ''} onChange={(event) => setReply((current) => ({ ...current, [item.id]: event.target.value }))} placeholder="Escribe tu respuesta…" className="w-full min-w-0 rounded-xl border border-white/10 bg-[var(--av-surface)] px-4 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-violet-400 focus:outline-none sm:min-w-[200px] sm:flex-1" />
                     <button type="button" onClick={() => void admin.replyReport(item.id, reply[item.id] ?? '')} className="rounded-xl bg-violet-600 px-5 py-2.5 text-sm font-bold text-white hover:bg-violet-500">Responder</button>
                     <button type="button" onClick={() => void admin.closeReport(item.id)} className="rounded-xl border border-white/15 px-5 py-2.5 text-sm text-slate-300 hover:bg-white/5">Cerrar</button>
                   </div>

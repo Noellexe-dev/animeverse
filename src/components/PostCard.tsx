@@ -30,7 +30,7 @@ export function PostCard({ post, onLike, onComment, onDelete, onTagClick }: Post
   }
 
   return (
-    <article className="rounded-2xl border border-white/10 bg-white/5 p-5">
+    <article className="rounded-2xl border border-white/10 bg-white/5 p-4 sm:p-5">
       <header className="flex items-start gap-3">
         {post.author?.avatar_url ? (
           <Link to={`/perfil/${post.author.username}`} className="shrink-0">
@@ -56,9 +56,9 @@ export function PostCard({ post, onLike, onComment, onDelete, onTagClick }: Post
             </Link>
           )}
         </div>
-        <div className="flex shrink-0 items-center gap-3">
+        <div className="flex shrink-0 items-center gap-1 sm:gap-3">
           {isMine && (
-            <button type="button" onClick={() => onDelete(post.id)} className="text-xs text-slate-500 hover:text-rose-400">
+            <button type="button" onClick={() => onDelete(post.id)} className="rounded-full px-2 py-1 text-xs text-slate-500 hover:text-rose-400">
               Borrar
             </button>
           )}

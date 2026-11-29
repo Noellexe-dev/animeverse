@@ -33,7 +33,7 @@ export function MoreMenu({ items, label = 'Más opciones' }: MoreMenuProps) {
         onClick={() => setOpen((value) => !value)}
         aria-label={label}
         aria-expanded={open}
-        className={`grid h-8 w-8 place-items-center rounded-full border text-sm font-bold transition-colors ${
+        className={`grid h-10 w-10 place-items-center rounded-full border text-sm font-bold transition-colors sm:h-8 sm:w-8 ${
           open ? 'border-violet-400/50 bg-violet-500/20 text-violet-200' : 'border-white/15 text-slate-400 hover:bg-white/10 hover:text-white'
         }`}
       >

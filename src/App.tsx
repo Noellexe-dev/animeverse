@@ -39,7 +39,7 @@ export default function App() {
   }
 
   return (
-    <div className={`flex flex-col bg-[var(--av-bg)] ${isChats ? 'h-screen overflow-hidden' : 'min-h-screen'}`}>
+    <div className={`flex flex-col bg-[var(--av-bg)] ${isChats ? 'h-[100dvh] overflow-hidden' : 'min-h-screen'}`}>
       {!entered && <Welcome onEnter={() => setEntered(true)} />}
       <Header />
       <main className={isChats ? 'min-h-0 flex-1 overflow-hidden' : 'flex-1'}>

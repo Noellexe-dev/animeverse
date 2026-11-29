@@ -12,7 +12,7 @@ export function ReviewCard({ review }: ReviewCardProps) {
   const anime = animes.find((item) => item.id === review.anime_id)
 
   return (
-    <article className="rounded-2xl border border-white/10 bg-white/5 p-5">
+    <article className="rounded-2xl border border-white/10 bg-white/5 p-4 sm:p-5">
       <header className="flex items-start gap-3">
         {review.author?.avatar_url ? (
           <Link to={`/perfil/${review.author.username}`} className="shrink-0">
@@ -44,7 +44,7 @@ export function ReviewCard({ review }: ReviewCardProps) {
             ★ {anime?.title ?? 'Anime'} <span aria-hidden="true">→</span>
           </Link>
         </div>
-        <span className="shrink-0 text-sm text-amber-300" title={`${review.rating} de 5 estrellas`}>
+        <span className="shrink-0 whitespace-nowrap text-xs text-amber-300 sm:text-sm" title={`${review.rating} de 5 estrellas`}>
           {'★'.repeat(review.rating)}{'☆'.repeat(5 - review.rating)}
         </span>
       </header>

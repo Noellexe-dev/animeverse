@@ -140,8 +140,8 @@ export function ProfilePage() {
               </button>
             ) : user ? (
               <>
-                <button type="button" onClick={() => void toggleFollow(profile.id)} className="rounded-full bg-violet-600 px-5 py-2.5 text-sm font-bold text-white hover:bg-violet-500">
-                  {following.includes(profile.id) ? 'Dejar de seguir' : 'Seguir'}
+                <button type="button" onClick={() => void toggleFollow(profile.id)} className="rounded-full bg-violet-600 px-4 py-2.5 text-sm font-bold text-white hover:bg-violet-500 sm:px-5">
+                  {following.includes(profile.id) ? <><span className="sm:hidden">Siguiendo</span><span className="hidden sm:inline">Dejar de seguir</span></> : 'Seguir'}
                 </button>
                 {following.includes(profile.id) && (
                   <Link to={`/chats?con=${profile.id}`} className="rounded-full border border-white/20 px-5 py-2.5 text-sm font-bold text-white hover:bg-white/5">
@@ -217,7 +217,7 @@ export function ProfilePage() {
         {notice && <p className="mt-4 rounded-xl bg-violet-500/15 px-4 py-3 text-sm text-violet-200">{notice}</p>}
       </section>
 
-      <div className="mt-10 flex gap-2 overflow-x-auto border-b border-white/10 pb-3" role="tablist" aria-label="Secciones del perfil">
+      <div className="no-scrollbar mt-10 flex gap-2 overflow-x-auto border-b border-white/10 pb-3" role="tablist" aria-label="Secciones del perfil">
         {tabs.map((item) => (
           <button
             key={item.id}
@@ -225,7 +225,7 @@ export function ProfilePage() {
             role="tab"
             aria-selected={tab === item.id}
             onClick={() => setTab(item.id)}
-            className={`shrink-0 rounded-full px-4 py-2 text-sm font-bold transition-colors ${tab === item.id ? 'bg-violet-600 text-white' : 'text-slate-300 hover:bg-white/5'}`}
+            className={`shrink-0 rounded-full px-4 py-2.5 text-sm font-bold transition-colors ${tab === item.id ? 'bg-violet-600 text-white' : 'text-slate-300 hover:bg-white/5'}`}
           >
             {item.label}
           </button>
@@ -240,9 +240,9 @@ export function ProfilePage() {
               <p className="mt-4 rounded-2xl border border-dashed border-white/15 py-10 text-center text-slate-400">Este perfil es privado. Su lista no está disponible.</p>
             ) : (
               <>
-                <div className="mt-4 flex flex-wrap gap-2">
+                <div className="no-scrollbar mt-4 flex gap-2 overflow-x-auto pb-1">
                   {(['todos', 'favorito', 'viendo', 'visto'] as const).map((value) => (
-                    <button key={value} type="button" onClick={() => setFilter(value)} className={`rounded-full px-4 py-2 text-sm font-semibold ${filter === value ? 'bg-violet-600 text-white' : 'border border-white/10 text-slate-300'}`}>
+                    <button key={value} type="button" onClick={() => setFilter(value)} className={`shrink-0 rounded-full px-3 py-2.5 text-sm font-semibold sm:px-4 ${filter === value ? 'bg-violet-600 text-white' : 'border border-white/10 text-slate-300'}`}>
                       {value === 'todos' ? 'Todos' : statusLabels[value]}
                     </button>
                   ))}

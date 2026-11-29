@@ -74,18 +74,18 @@ export function Chats() {
         )}
 
         <div className="flex min-h-0 flex-1 flex-col md:flex-row">
-          <aside className="flex h-28 shrink-0 flex-col border-b border-white/10 md:h-auto md:w-72 md:border-b-0 md:border-r">
-            <div className="flex shrink-0 items-center justify-between px-4 py-3">
+          <aside className="flex h-16 shrink-0 flex-col border-b border-white/10 md:h-auto md:w-72 md:border-b-0 md:border-r">
+            <div className="hidden shrink-0 items-center justify-between px-4 py-3 md:flex">
               <h2 className="text-xs font-bold uppercase tracking-wider text-slate-400">Amigos</h2>
               {loading && <span className="text-xs text-slate-500">…</span>}
             </div>
-            <div className="min-h-0 flex-1 space-y-1 overflow-y-auto px-2 pb-3">
+            <div className="no-scrollbar flex min-h-0 flex-1 items-center gap-2 overflow-x-auto px-3 pb-2 md:block md:space-y-1 md:overflow-y-auto md:px-2 md:pb-3">
               {contacts.length > 0 ? contacts.map((contact) => (
                 <button
                   key={contact.id}
                   type="button"
                   onClick={() => { setActiveId(contact.id); setSearchParams({ con: contact.id }); setNotice(null) }}
-                  className={`flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left transition-colors ${activeId === contact.id ? 'bg-violet-600/30' : 'hover:bg-white/5'}`}
+                  className={`flex w-auto shrink-0 items-center gap-2 rounded-xl px-3 py-2 text-left transition-colors md:w-full md:gap-3 md:py-2.5 ${activeId === contact.id ? 'bg-violet-600/30' : 'hover:bg-white/5'}`}
                 >
                   {contact.avatar_url ? (
                     <img src={contact.avatar_url} alt="" className="h-9 w-9 shrink-0 rounded-full object-cover" />
@@ -94,12 +94,12 @@ export function Chats() {
                       {(contact.display_name ?? contact.username).slice(0, 1).toUpperCase()}
                     </span>
                   )}
-                  <span className="min-w-0 flex-1 truncate text-sm text-white">{contact.display_name ?? contact.username}</span>
+                  <span className="max-w-24 truncate text-sm text-white md:max-w-none md:flex-1">{contact.display_name ?? contact.username}</span>
                   {contact.is_verified && <span className="text-xs text-cyan-300">✓</span>}
                 </button>
               )) : (
-                <p className="px-2 text-sm text-slate-400">
-                  Aún no tienes amigos. Sigue a alguien y espera a que te siga en la <Link to="/comunidad" className="text-violet-300 hover:underline">Comunidad</Link>.
+                <p className="px-2 py-2 text-sm text-slate-400">
+                  Aún no tienes amigos. Sigue a alguien en la <Link to="/comunidad" className="text-violet-300 hover:underline">Comunidad</Link>.
                 </p>
               )}
             </div>
@@ -120,8 +120,8 @@ export function Chats() {
                     <p className="truncate font-bold text-white">{selected.display_name ?? selected.username}</p>
                     <p className="text-xs text-slate-500">@{selected.username} · últimos 7 días</p>
                   </div>
-                  <Link to={`/perfil/${selected.username}`} className="ml-auto rounded-full border border-white/10 px-3 py-1.5 text-xs text-slate-300 hover:bg-white/5">
-                    Ver perfil
+                  <Link to={`/perfil/${selected.username}`} className="ml-auto shrink-0 rounded-full border border-white/10 px-3 py-2 text-xs text-slate-300 hover:bg-white/5">
+                    <span className="sm:hidden">Perfil</span><span className="hidden sm:inline">Ver perfil</span>
                   </Link>
                 </header>
 
@@ -152,7 +152,7 @@ export function Chats() {
 
                 {notice && <p className="shrink-0 px-4 pb-2 text-sm text-rose-300">{notice}</p>}
 
-                <form onSubmit={handleSubmit} className="flex shrink-0 items-end gap-2 border-t border-white/10 p-3 sm:p-4">
+                <form onSubmit={handleSubmit} className="safe-bottom flex shrink-0 items-end gap-2 border-t border-white/10 p-3 sm:p-4">
                   <div className="relative">
                     <button
                       type="button"
@@ -183,9 +183,9 @@ export function Chats() {
                     value={text}
                     onChange={(event) => setText(event.target.value)}
                     placeholder="Escribe un mensaje…"
-                    className="min-w-0 flex-1 rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-white placeholder:text-slate-500 focus:border-violet-400 focus:outline-none"
+                    className="min-w-0 flex-1 rounded-xl border border-white/10 bg-white/5 px-3 py-3 text-white placeholder:text-slate-500 focus:border-violet-400 focus:outline-none sm:px-4"
                   />
-                  <button type="submit" className="rounded-xl bg-violet-600 px-5 py-3 text-sm font-bold text-white hover:bg-violet-500">
+                  <button type="submit" className="shrink-0 rounded-xl bg-violet-600 px-4 py-3 text-sm font-bold text-white hover:bg-violet-500 sm:px-5">
                     Enviar
                   </button>
                 </form>

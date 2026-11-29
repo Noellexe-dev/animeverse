@@ -339,7 +339,7 @@ export function CatalogPanel() {
         </p>
 
         {sourceResults.length > 0 && (
-          <div className="mt-4 grid max-h-[32rem] gap-3 overflow-y-auto pr-1 sm:grid-cols-2">
+          <div className="no-scrollbar mt-4 grid max-h-[32rem] gap-3 overflow-y-auto pr-1 sm:grid-cols-2">
             {sourceResults.map((item) => {
               const duplicate = alreadyThere(item)
               const selected = sourceSelected.has(item.sourceId)
@@ -493,7 +493,7 @@ export function CatalogPanel() {
             className="w-full rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-white placeholder:text-slate-500 focus:border-violet-400 focus:outline-none"
           />
           <p className="mt-3 text-xs text-slate-500">{filtered.length} animes · {loading ? 'cargando…' : isRemote ? 'guardados en Supabase' : 'catálogo inicial'}</p>
-          <div className="mt-4 max-h-[70vh] space-y-2 overflow-y-auto pr-1">
+          <div className="no-scrollbar mt-4 max-h-[70vh] space-y-2 overflow-y-auto pr-1">
             {filtered.map((anime) => (
               <article key={anime.id} className="flex items-center gap-3 rounded-2xl border border-white/10 bg-white/5 p-3">
                 <img src={anime.image} alt="" className="h-16 w-11 shrink-0 rounded-lg object-cover" />

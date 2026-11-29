@@ -22,7 +22,7 @@ export function Settings() {
 
       {notice && <p className="mt-6 rounded-xl bg-rose-500/15 px-4 py-3 text-sm text-rose-200">{notice}</p>}
 
-      <section className="mt-8 rounded-2xl border border-violet-400/30 bg-white/5 p-5">
+      <section className="mt-8 rounded-2xl border border-violet-400/30 bg-white/5 p-4 sm:p-5">
         <h2 className="text-xl font-bold text-white">Personaliza la página</h2>
         <p className="mt-1 text-sm text-slate-400">
           Elige un estilo y si lo quieres en blanco, negro o igual que tu dispositivo. Se guarda en este navegador.
@@ -30,6 +30,10 @@ export function Settings() {
         <div className="mt-5">
           <ThemePicker />
         </div>
+        <p className="mt-5 border-t border-white/10 pt-4 text-xs text-slate-500">
+          ¿La quieres como app? En tu celular, abre el menú del navegador y elige
+          <span className="font-bold text-slate-300"> Añadir a pantalla de inicio</span>.
+        </p>
       </section>
 
       <div className="mt-8 space-y-4">

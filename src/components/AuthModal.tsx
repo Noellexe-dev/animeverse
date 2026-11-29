@@ -41,13 +41,13 @@ export function AuthModal({ onClose, onSuccess }: AuthModalProps) {
     'w-full rounded-xl border border-white/10 bg-[var(--av-surface)] px-4 py-3 text-white placeholder:text-slate-500 focus:border-violet-400 focus:outline-none'
 
   return (
-    <div className="fixed inset-0 z-[60] grid place-items-center bg-black/80 px-4 backdrop-blur-sm" role="dialog" aria-modal="true">
-      <div className="w-full max-w-md rounded-3xl border border-white/10 bg-[var(--av-surface-2)] p-6 shadow-2xl sm:p-8">
+    <div className="no-scrollbar fixed inset-0 z-[60] overflow-y-auto bg-black/80 px-4 py-6 backdrop-blur-sm" role="dialog" aria-modal="true">
+      <div className="safe-bottom mx-auto my-auto w-full max-w-md rounded-3xl border border-white/10 bg-[var(--av-surface-2)] p-5 shadow-2xl sm:p-8">
         <div className="flex items-center justify-between">
           <h2 className="text-2xl font-black text-white">
             {mode === 'login' ? 'Iniciar sesión' : 'Crear cuenta'}
           </h2>
-          <button type="button" onClick={onClose} className="text-slate-400 hover:text-white" aria-label="Cerrar">
+          <button type="button" onClick={onClose} className="grid h-10 w-10 place-items-center rounded-full text-slate-400 hover:bg-white/10 hover:text-white" aria-label="Cerrar">
             ✕
           </button>
         </div>
