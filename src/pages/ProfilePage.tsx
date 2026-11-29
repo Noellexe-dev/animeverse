@@ -61,6 +61,7 @@ export function ProfilePage() {
   const [avatarPreview, setAvatarPreview] = useState<string | null>(null)
   const [bannerFile, setBannerFile] = useState<File | null>(null)
   const [bannerPreview, setBannerPreview] = useState<string | null>(null)
+  const [bannerPos, setBannerPos] = useState('50% 50%')
   const [socials, setSocials] = useState<Array<{ label: string; url: string }>>([])
 
   if (username && !profile) {
@@ -82,6 +83,7 @@ export function ProfilePage() {
     setAvatarPreview(profile!.avatar_url ?? null)
     setBannerFile(null)
     setBannerPreview(profile!.banner_url ?? null)
+    setBannerPos(profile!.banner_position ?? '50% 50%')
     setSocials(profile!.social_links ?? [])
     setEditing(true)
   }
@@ -94,6 +96,7 @@ export function ProfilePage() {
       bio,
       is_public: isPublic,
       social_links: cleanSocials,
+      banner_position: bannerPos,
     })
     if (message) {
       setNotice(message)
@@ -145,28 +148,65 @@ export function ProfilePage() {
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6">
-      <section className="overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-br from-violet-500/10 to-cyan-500/5 p-5 sm:p-8">
-        {profile.banner_url && (
-          <img
-            src={profile.banner_url}
-            alt={`Portada de ${profile.display_name ?? profile.username}`}
-            className="-mx-5 -mt-5 mb-5 h-28 w-[calc(100%+2.5rem)] object-cover sm:-mx-8 sm:-mt-8 sm:h-40 sm:w-[calc(100%+4rem)]"
-          />
-        )}
-        <div className="flex flex-col gap-5 sm:flex-row sm:items-start">
-          {profile.avatar_url ? (
+            <section className="overflow-hidden rounded-3xl border border-white/10 bg-[var(--av-surface)]">
+        {/* Banner estilo X/Twitter: cubre todo el ancho superior */}
+        <div className="relative h-36 w-full bg-gradient-to-br from-violet-700/50 via-fuchsia-600/25 to-cyan-500/35 sm:h-52">
+          {profile.banner_url && (
             <img
-              src={profile.avatar_url}
-              alt={`Foto de ${profile.display_name ?? profile.username}`}
-              className="mx-auto h-20 w-20 shrink-0 rounded-2xl border border-white/10 object-cover sm:mx-0"
+              src={profile.banner_url}
+              alt={`Portada de ${profile.display_name ?? profile.username}`}
+              className="h-full w-full object-cover"
+              style={{ objectPosition: profile.banner_position ?? '50% 50%' }}
             />
-          ) : (
-            <span className="mx-auto grid h-20 w-20 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-violet-600 to-cyan-500 text-3xl font-black text-white sm:mx-0">
-              {(profile.display_name ?? profile.username).slice(0, 1).toUpperCase()}
-            </span>
           )}
-          <div className="min-w-0 flex-1 text-center sm:text-left">
-            <h1 className="flex flex-wrap items-center justify-center gap-2 text-2xl font-black text-white sm:justify-start sm:text-3xl">
+        </div>
+
+        <div className="px-4 pb-5 sm:px-8 sm:pb-8">
+          <div className="flex flex-wrap items-end justify-between gap-3">
+            <div className="-mt-12 shrink-0 sm:-mt-16">
+              {profile.avatar_url ? (
+                <img
+                  src={profile.avatar_url}
+                  alt={`Foto de ${profile.display_name ?? profile.username}`}
+                  className="h-24 w-24 rounded-full border-4 border-[var(--av-surface)] object-cover shadow-xl sm:h-28 sm:w-28"
+                />
+              ) : (
+                <span className="grid h-24 w-24 place-items-center rounded-full border-4 border-[var(--av-surface)] bg-gradient-to-br from-violet-600 to-cyan-500 text-3xl font-black text-white shadow-xl sm:h-28 sm:w-28">
+                  {(profile.display_name ?? profile.username).slice(0, 1).toUpperCase()}
+                </span>
+              )}
+            </div>
+            <div className="flex flex-wrap items-center gap-2 pb-1 pt-3">
+              {isMine ? (
+                <button type="button" onClick={startEdit} className="rounded-full border border-white/20 px-4 py-2 text-sm font-bold text-white hover:bg-white/5 sm:px-5 sm:py-2.5">
+                  Editar perfil
+                </button>
+              ) : user ? (
+                <>
+                  <button type="button" onClick={() => void toggleFollow(profile.id)} className="rounded-full bg-violet-600 px-4 py-2 text-sm font-bold text-white hover:bg-violet-500 sm:px-5 sm:py-2.5">
+                    {following.includes(profile.id) ? <><span className="sm:hidden">Siguiendo</span><span className="hidden sm:inline">Dejar de seguir</span></> : 'Seguir'}
+                  </button>
+                  {following.includes(profile.id) && (
+                    <Link to={`/chats?con=${profile.id}`} className="rounded-full border border-white/20 px-4 py-2 text-sm font-bold text-white hover:bg-white/5 sm:px-5 sm:py-2.5">
+                      Chatear
+                    </Link>
+                  )}
+                </>
+              ) : null}
+              <MoreMenu
+                label={isMine ? 'Opciones de perfil' : 'Opciones de esta cuenta'}
+                items={isMine ? [
+                  { label: 'Ajustes', to: '/ajustes' },
+                  { label: 'Borrar mi cuenta', onClick: handleDelete, danger: true },
+                ] : [
+                  { label: 'Reportar cuenta', to: `/ayuda?user=${profile.id}` },
+                ]}
+              />
+            </div>
+          </div>
+
+          <div className="mt-3 min-w-0">
+            <h1 className="flex flex-wrap items-center gap-2 text-2xl font-black text-white sm:text-3xl">
               {profile.display_name ?? profile.username}
               {profile.is_verified && <span className="rounded-full bg-cyan-500/20 px-2 py-1 text-xs font-bold text-cyan-300">✓ Verificado</span>}
               {profile.role === 'admin' && <span className="rounded-full bg-amber-500/20 px-2 py-1 text-xs font-bold text-amber-300">ADMIN</span>}
@@ -175,7 +215,7 @@ export function ProfilePage() {
             <p className="text-sm text-slate-400">@{profile.username} · {profile.is_public ? 'Perfil público' : 'Perfil privado'}</p>
             <p className="mt-3 break-words text-slate-300">{profile.bio ?? 'Este fan aún no ha escrito su biografía.'}</p>
             {profile.social_links && profile.social_links.length > 0 && (
-              <div className="mt-3 flex flex-wrap justify-center gap-2 sm:justify-start">
+              <div className="mt-3 flex flex-wrap gap-2">
                 {profile.social_links.map((link, index) => (
                   <a
                     key={`${link.label}-${index}`}
@@ -193,35 +233,7 @@ export function ProfilePage() {
               {items.length} animes en su lista · {posts.length} publicaciones · {reviews.length} opiniones
             </p>
           </div>
-          <div className="flex w-full flex-wrap items-center justify-center gap-2 sm:w-auto sm:justify-start">
-            {isMine ? (
-              <button type="button" onClick={startEdit} className="rounded-full border border-white/20 px-5 py-2.5 text-sm font-bold text-white hover:bg-white/5">
-                Editar perfil
-              </button>
-            ) : user ? (
-              <>
-                <button type="button" onClick={() => void toggleFollow(profile.id)} className="rounded-full bg-violet-600 px-4 py-2.5 text-sm font-bold text-white hover:bg-violet-500 sm:px-5">
-                  {following.includes(profile.id) ? <><span className="sm:hidden">Siguiendo</span><span className="hidden sm:inline">Dejar de seguir</span></> : 'Seguir'}
-                </button>
-                {following.includes(profile.id) && (
-                  <Link to={`/chats?con=${profile.id}`} className="rounded-full border border-white/20 px-5 py-2.5 text-sm font-bold text-white hover:bg-white/5">
-                    Chatear
-                  </Link>
-                )}
-              </>
-            ) : null}
-            <MoreMenu
-              label={isMine ? 'Opciones de perfil' : 'Opciones de esta cuenta'}
-              items={isMine ? [
-                { label: 'Ajustes', to: '/ajustes' },
-                { label: 'Borrar mi cuenta', onClick: handleDelete, danger: true },
-              ] : [
-                { label: 'Reportar cuenta', to: `/ayuda?user=${profile.id}` },
-              ]}
-            />
-          </div>
         </div>
-
         {editing && (
           <form onSubmit={saveProfile} className="mt-6 space-y-4 rounded-2xl border border-white/10 bg-[var(--av-surface)] p-5 text-left">
             <div className="flex flex-wrap items-center gap-4 rounded-xl border border-white/10 bg-white/5 p-4">
@@ -258,7 +270,35 @@ export function ProfilePage() {
 
             <div className="rounded-xl border border-white/10 bg-white/5 p-4">
               <p className="text-sm font-bold text-white">Portada del perfil <span className="font-normal text-slate-500">(opcional)</span></p>
-              {bannerPreview && <img src={bannerPreview} alt="Vista previa de la portada" className="mt-3 h-24 w-full rounded-lg object-cover" />}
+              {bannerPreview && (
+                <div className="mt-3 space-y-2">
+                  <p className="text-[11px] text-slate-400">Arrastra la imagen para elegir qué parte se ve.</p>
+                  <div
+                    className="relative h-32 w-full cursor-grab overflow-hidden rounded-lg active:cursor-grabbing sm:h-40"
+                    onPointerDown={(event) => {
+                      const rect = event.currentTarget.getBoundingClientRect()
+                      const move = (e: PointerEvent) => {
+                        const x = Math.min(100, Math.max(0, ((e.clientX - rect.left) / rect.width) * 100))
+                        const y = Math.min(100, Math.max(0, ((e.clientY - rect.top) / rect.height) * 100))
+                        setBannerPos(`${x.toFixed(0)}% ${y.toFixed(0)}%`)
+                      }
+                      const up = () => { window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up) }
+                      move(event.nativeEvent)
+                      window.addEventListener('pointermove', move)
+                      window.addEventListener('pointerup', up)
+                    }}
+                  >
+                    <img
+                      src={bannerPreview}
+                      alt="Vista previa de la portada"
+                      className="h-full w-full object-cover pointer-events-none select-none"
+                      style={{ objectPosition: bannerPos }}
+                      draggable={false}
+                    />
+                    <div className="pointer-events-none absolute inset-0 ring-1 ring-inset ring-white/20" />
+                  </div>
+                </div>
+              )}
               <div className="mt-3 flex flex-wrap items-center gap-2">
                 <label className="cursor-pointer rounded-full border border-white/15 px-4 py-2 text-xs text-slate-300 hover:bg-white/5">
                   🖼️ Elegir portada

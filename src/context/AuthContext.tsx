@@ -14,7 +14,7 @@ interface AuthContextValue {
   signUp: (email: string, password: string, username: string) => Promise<string | null>
   signOut: () => Promise<void>
   deleteAccount: () => Promise<void>
-  updateProfile: (patch: Partial<Pick<Profile, 'display_name' | 'bio' | 'is_public' | 'avatar_url' | 'banner_url' | 'social_links'>>) => Promise<string | null>
+  updateProfile: (patch: Partial<Pick<Profile, 'display_name' | 'bio' | 'is_public' | 'avatar_url' | 'banner_url' | 'banner_position' | 'social_links'>>) => Promise<string | null>
   updateAvatar: (file: File) => Promise<string | null>
   removeAvatar: () => Promise<string | null>
   updateBanner: (file: File) => Promise<string | null>
@@ -127,7 +127,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return (data as string) ?? 'Listo.'
   }, [refreshProfile])
 
-  const updateProfile = useCallback(async (patch: Partial<Pick<Profile, 'display_name' | 'bio' | 'is_public' | 'avatar_url' | 'banner_url' | 'social_links'>>) => {
+  const updateProfile = useCallback(async (patch: Partial<Pick<Profile, 'display_name' | 'bio' | 'is_public' | 'avatar_url' | 'banner_url' | 'banner_position' | 'social_links'>>) => {
     if (!supabase || !session?.user) return 'Debes iniciar sesión.'
     const { error } = await supabase.from('profiles').update(patch).eq('id', session.user.id)
     if (error) return error.message
@@ -166,7 +166,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [session, updateProfile])
 
   const removeBanner = useCallback(async (): Promise<string | null> => {
-    return updateProfile({ banner_url: null })
+    return updateProfile({ banner_url: null, banner_position: '50% 50%' })
   }, [updateProfile])
 
   return (

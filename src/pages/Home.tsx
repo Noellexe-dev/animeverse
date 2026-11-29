@@ -40,8 +40,10 @@ export function Home() {
           .some((value) => value?.toLowerCase().includes(normalizedQuery))
       const matchesGenre = genre === 'Todos' || anime.genres.includes(genre)
       const matchesStatus = status === 'Todos' || anime.status === status
+      const loose = (v: string) => v.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]/g, '')
+      const t = loose(tag)
       const matchesTag = !tag || [anime.title, anime.romaji, anime.englishTitle, anime.synopsis, ...anime.genres]
-        .some((value) => value?.toLowerCase().includes(tag))
+        .some((value) => { const l = loose(value ?? ''); return l.includes(t) || t.includes(l) })
       return matchesQuery && matchesGenre && matchesStatus && matchesTag
     })
   }, [animes, query, genre, status, tag])

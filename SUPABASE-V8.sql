@@ -66,6 +66,7 @@ using (bucket_id = 'sticker-images' and auth.uid()::text = (storage.foldername(n
 -- 3. Portada y redes sociales en cada perfil (opcional)
 -- ------------------------------------------------------------
 alter table public.profiles add column if not exists banner_url text;
+alter table public.profiles add column if not exists banner_position text not null default '50% 50%';
 alter table public.profiles add column if not exists social_links jsonb not null default '[]'::jsonb;
 
 update public.profiles
@@ -74,5 +75,35 @@ where social_links is null;
 
 comment on column public.profiles.banner_url is
   'Imagen de portada del perfil; opcional';
+comment on column public.profiles.banner_position is
+  'Posición del recorte de portada, formato "X% Y%"';
 comment on column public.profiles.social_links is
   'Array de {label,url} elegidos por cada persona; opcional';
+
+-- ------------------------------------------------------------
+-- 4. Calcomanías guardadas (como WhatsApp: colección personal)
+-- ------------------------------------------------------------
+create table if not exists public.saved_stickers (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references public.profiles(id) on delete cascade,
+  url text not null,
+  created_at timestamptz not null default now()
+);
+
+create index if not exists saved_stickers_user_idx on public.saved_stickers(user_id, created_at desc);
+
+alter table public.saved_stickers enable row level security;
+
+drop policy if exists "saved_stickers_select" on public.saved_stickers;
+create policy "saved_stickers_select" on public.saved_stickers
+  for select using (auth.uid() = user_id);
+
+drop policy if exists "saved_stickers_insert" on public.saved_stickers;
+create policy "saved_stickers_insert" on public.saved_stickers
+  for insert with check (auth.uid() = user_id);
+
+drop policy if exists "saved_stickers_delete" on public.saved_stickers;
+create policy "saved_stickers_delete" on public.saved_stickers
+  for delete using (auth.uid() = user_id);
+
+grant select, insert, delete on public.saved_stickers to authenticated;

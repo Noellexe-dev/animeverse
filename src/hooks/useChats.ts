@@ -169,6 +169,8 @@ export function useChats() {
       })
       if (uploadError) return `No se pudo enviar la calcomanía: ${uploadError.message}`
       const url = supabase.storage.from('sticker-images').getPublicUrl(path).data.publicUrl
+      // Guardar en la colección personal (como WhatsApp)
+      await supabase.from('saved_stickers').insert({ user_id: user.id, url })
       return await insertMessage(recipientId, url, { kind: 'sticker', stickerUrl: url, replyTo })
     } catch (error) {
       return error instanceof Error ? error.message : 'No se pudo enviar la calcomanía.'

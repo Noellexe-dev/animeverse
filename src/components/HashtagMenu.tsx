@@ -16,25 +16,36 @@ function normalize(value: string): string {
     .trim()
 }
 
+/** Comparación flexible: ignora espacios, guiones y signos. "#onepiece" == "One Piece". */
+function loose(value: string): string {
+  return normalize(value).replace(/[^a-z0-9]/g, '')
+}
+
 /** Un hashtag abre dos caminos: el anime relacionado o más publicaciones. */
 export function HashtagMenu({ tag, onClose }: HashtagMenuProps) {
   const { animes } = useCatalog()
   const navigate = useNavigate()
 
   const animeId = useMemo(() => {
-    const term = normalize(tag)
+    const term = loose(tag)
     if (!term) return null
     const fields = (anime: (typeof animes)[number]) => [
-      anime.id,
-      anime.title,
-      anime.japaneseTitle,
-      anime.romaji ?? '',
-      anime.englishTitle ?? '',
-      ...anime.genres,
+      anime.id, anime.title, anime.japaneseTitle,
+      anime.romaji ?? '', anime.englishTitle ?? '', ...anime.genres,
     ]
-    const exact = animes.find((anime) => fields(anime).some((value) => normalize(value) === term))
-    const partial = animes.find((anime) => fields(anime).some((value) => normalize(value).includes(term)))
-    return (exact ?? partial)?.id ?? null
+    const score = (anime: (typeof animes)[number]) => {
+      const vals = fields(anime).map(loose).filter(Boolean)
+      if (vals.some((v) => v === term)) return 3
+      if (vals.some((v) => v.includes(term) || term.includes(v))) return 2
+      return 0
+    }
+    let best: { id: string; s: number } | null = null
+    for (const anime of animes) {
+      const s = score(anime)
+      if (s > 0 && (!best || s > best.s)) best = { id: anime.id, s }
+      if (best?.s === 3) break
+    }
+    return best?.id ?? null
   }, [animes, tag])
 
   function go(path: string) {

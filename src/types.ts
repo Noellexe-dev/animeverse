@@ -34,6 +34,7 @@ export interface Profile {
   display_name: string | null
   avatar_url: string | null
   banner_url?: string | null
+  banner_position?: string | null
   social_links?: Array<{ label: string; url: string }>
   bio: string | null
   is_public: boolean
