@@ -1,6 +1,8 @@
 /* ANIMEVERSE: caché local de la página para que se abra como app instalada.
-   Los datos (Supabase, AniList, traductor) siguen viniendo de internet. */
-const CACHE = 'animeverse-v7'
+   Los datos (Supabase, AniList, traductor) siguen viniendo de internet.
+   __BUILD_ID__ se sustituye en cada compilación para que el navegador detecte
+   automáticamente que hay una versión nueva. */
+const CACHE = 'animeverse-__BUILD_ID__'
 const APP_SHELL = [
   '.',
   './index.html',
@@ -36,12 +38,23 @@ self.addEventListener('activate', (event) => {
   )
 })
 
+// La app puede pedirle al service worker que active la versión que ya descargó.
+self.addEventListener('message', (event) => {
+  if (event.data && event.data.type === 'SKIP_WAITING') self.skipWaiting()
+})
+
 self.addEventListener('fetch', (event) => {
   const request = event.request
   if (request.method !== 'GET') return
 
   const url = new URL(request.url)
   if (url.origin !== self.location.origin) return
+
+  // version.json debe venir siempre de la red: así se detectan las novedades.
+  if (url.pathname.endsWith('/version.json')) {
+    event.respondWith(fetch(request))
+    return
+  }
 
   if (request.mode === 'navigate') {
     event.respondWith(

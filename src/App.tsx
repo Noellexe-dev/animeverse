@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { Footer } from './components/Footer'
 import { Header } from './components/Header'
+import { UpdateBanner } from './components/UpdateBanner'
 import { Welcome } from './components/Welcome'
 import { useAuth } from './context/AuthContext'
 import { AdminPanel } from './pages/AdminPanel'
@@ -42,6 +43,7 @@ export default function App() {
     <div className={`flex flex-col bg-[var(--av-bg)] ${isChats ? 'h-[100dvh] overflow-hidden' : 'min-h-screen'}`}>
       {!entered && <Welcome onEnter={() => setEntered(true)} />}
       <Header />
+      <UpdateBanner />
       <main className={isChats ? 'min-h-0 flex-1 overflow-hidden' : 'flex-1'}>
         <Routes>
           <Route path="/" element={<Home />} />

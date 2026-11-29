@@ -8,7 +8,11 @@ Catálogo amplio de animes importado desde AniList + red social para fans, con f
 - **Cada estilo en 3 modos**: **Blanco**, **Negro** o **Sistema** (sigue el ajuste de tu dispositivo).
 - **Dónde cambiarlo**: botón 🎨 en la barra superior (disponible también para visitantes) o en **⚙ Ajustes → Personaliza la página**.
 - **Preferencia por navegador**: se guarda sola en este dispositivo. No pide cuenta, no necesita SQL nuevo y no muestra contadores.
-- **Instalable como app**: en el celular, menú del navegador → **Añadir a pantalla de inicio**. Abre a pantalla completa con icono propio. Necesita internet para los datos (Supabase/AniList).
+- **App Android real (APK)**: en **Ajustes → Instalar ANIMEVERSE** y en la bienvenida hay un botón **Descargar app Android (APK)**. Enlace fijo: `https://github.com/Noellexe-dev/animeverse/releases/latest/download/animeverse.apk`. La primera vez Android pide permitir *instalar apps desconocidas*; después ya no.
+- **Actualizaciones de la app**: cada subida a GitHub genera una versión nueva. Al abrir el APK aparece un aviso 🆕 en la campana 🔔 y una barra arriba: **Descargar**. Se abre el enlace del APK y se instala encima; tus datos se conservan porque la firma es siempre la misma.
+- **También funciona como web/PWA**: si no quieres el APK, puedes instalar la web desde el menú del navegador → *Añadir a pantalla de inicio*. En ese caso el aviso dice **Actualizar** y aplica la versión nueva directamente.
+- **Enlaces copiables**: en Ajustes puedes copiar el enlace de la web y el enlace del APK para enviarlos por WhatsApp o abrirlos en otro teléfono.
+- **Sin tienda y sin claves personales**: no vas a Google Play y no se piden contraseñas ni tokens. Las actualizaciones se comprueban contra la web publicada, no usan notificaciones push del sistema.
 - **Cómoda en el celular**: cabecera compacta, botones fáciles de tocar, pestañas que se deslizan, tarjetas más pequeñas, chats con lista de amigos horizontal y sin saltos raros al escribir. Respeta la zona segura del iPhone.
 
 ## Cambios de la V6
@@ -77,16 +81,17 @@ Opcional: si quieres arreglar también la base de datos, ejecuta `SUPABASE-FIX-V
 
 1. Abre la carpeta `ANIMEVERSE-V4-LISTO` (al mismo nivel que esta). Ya trae los SQL de la V2 a la V6.
 2. GitHub → tu repo `Noellexe-dev/animeverse` → **Add file → Upload files**.
-3. Arrastra **todo el contenido** de esa carpeta.
-4. Mensaje: `ANIMEVERSE V7: temas, app instalable y diseño cómodo en celular`.
+3. Arrastra **todo el contenido** de esa carpeta. Incluye las carpetas nuevas **`scripts`**, **`public`** y la carpeta oculta **`.github`** (tiene el workflow que genera el APK). **No hay carpeta `android` que subir**: GitHub Actions la crea sola. Si te pesa subir todo junto, hazlo en varios lotes: primero los archivos sueltos de la raíz, luego `src/`, luego `public/` y `scripts/`, y al final `.github/`. Cada lote se sube con **Add file → Upload files**.
+4. Mensaje: `ANIMEVERSE V7: app Android APK con actualizaciones`.
 5. **Commit changes**.
 6. Si todavía están en el repo, **Delete file** (en la web de GitHub) en estos 3 archivos que ya no se usan:
    - `src/pages/Favorites.tsx`
    - `src/context/FavoritesContext.tsx`
    - `src/hooks/useFavorites.ts`
    (Entra a `https://github.com/Noellexe-dev/animeverse/blob/main/src/pages/Favorites.tsx` y pulsa el icono de basura; repite para los otros dos. Si ya los borraste, salta este paso.)
-7. **Actions** → espera el ✔ verde.
+7. **Actions** → espera los ✔ de **Deploy ANIMEVERSE a GitHub Pages** y **APK Android de ANIMEVERSE**. Si el de Android sale rojo, vuelve a abrirlo y mira el paso que falló.
 8. Abre `https://noellexe-dev.github.io/animeverse/` y recarga con **Ctrl + Mayús + R**.
+9. En tu Android abre **Ajustes → Instalar ANIMEVERSE → Descargar app Android (APK)** (o el enlace fijo de arriba). Android preguntará si quieres instalar una app desconocida: acepta. Ya tienes la app real.
 
 ## Desarrollo local
 
@@ -95,7 +100,7 @@ npm install
 npm run dev
 ```
 
-Vite sirve en `http://localhost:5173/animeverse/`.
+Vite sirve en `http://localhost:5173/`.
 
 ## Build
 
@@ -103,4 +108,6 @@ Vite sirve en `http://localhost:5173/animeverse/`.
 npm run build
 ```
 
-Genera `dist/`.
+Genera `dist/`. `scripts/prepare.mjs` crea el número de versión, y `scripts/stamp.mjs` escribe `version.json` y rellena el `sw.js`. No hay que editar esos archivos a mano: cada subida a GitHub produce una versión nueva y la app avisa sola.
+
+Para probar el APK en local hace falta Android Studio o el SDK de Android. En GitHub Actions no: el workflow `apk.yml` instala Java, crea el proyecto Android, compila y publica el APK automáticamente. Por eso no hace falta subir la carpeta `android`.

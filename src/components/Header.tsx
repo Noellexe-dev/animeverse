@@ -2,8 +2,10 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { useNotifications } from '../context/NotificationsContext'
+import { useRelease } from '../context/ReleaseContext'
 import { timeAgo } from '../utils/format'
 import { AuthModal } from './AuthModal'
+import { useInstallApp } from './InstallApp'
 import { ThemePicker } from './ThemePicker'
 
 const linkClass = ({ isActive }: { isActive: boolean }) =>
@@ -24,6 +26,8 @@ const iconFor = {
 export function Header() {
   const { user, profile, signOut } = useAuth()
   const { notifications, hasUnread, hasChatUnread, dismissNotification, clearNotifications } = useNotifications()
+  const { update, isNative, applyUpdate } = useRelease()
+  const { canInstall, installed, promptInstall } = useInstallApp()
   const [showAuth, setShowAuth] = useState(false)
   const [showBell, setShowBell] = useState(false)
   const [showThemes, setShowThemes] = useState(false)
@@ -78,17 +82,16 @@ export function Header() {
               )}
             </div>
 
-            {user && (
-              <div className="relative" ref={bellRef}>
-                <button
-                  type="button"
-                  onClick={() => setShowBell((value) => !value)}
-                  aria-label="Notificaciones"
-                  aria-expanded={showBell}
-                  className={`relative grid h-10 w-10 place-items-center rounded-full text-lg transition-colors ${showBell ? 'bg-violet-500/20' : 'hover:bg-white/5'}`}
-                >
+            <div className="relative" ref={bellRef}>
+              <button
+                type="button"
+                onClick={() => setShowBell((value) => !value)}
+                aria-label="Notificaciones"
+                aria-expanded={showBell}
+                className={`relative grid h-10 w-10 place-items-center rounded-full text-lg transition-colors ${showBell ? 'bg-violet-500/20' : 'hover:bg-white/5'}`}
+              >
                   🔔
-                  {hasUnread && (
+                  {(hasUnread || Boolean(update)) && (
                     <span className="absolute right-1.5 top-1.5 h-2.5 w-2.5 rounded-full bg-rose-500 ring-2 ring-[var(--av-bg)]" />
                   )}
                 </button>
@@ -96,9 +99,52 @@ export function Header() {
                   <div className="absolute left-1/2 top-full z-50 mt-2 w-[min(22rem,calc(100vw-1.5rem))] -translate-x-1/2 overflow-hidden rounded-2xl border border-white/15 bg-[var(--av-surface-2)] shadow-2xl shadow-black/60 sm:left-auto sm:right-0 sm:translate-x-0">
                     <div className="flex items-center justify-between border-b border-white/10 px-4 py-3">
                       <h2 className="font-bold text-white">Notificaciones</h2>
-                      <button type="button" onClick={clearNotifications} className="text-xs text-slate-400 hover:text-violet-300">Borrar todo</button>
+                      {user && <button type="button" onClick={clearNotifications} className="text-xs text-slate-400 hover:text-violet-300">Borrar todo</button>}
                     </div>
                     <div className="no-scrollbar max-h-[55dvh] overflow-y-auto">
+                      {update && (
+                        <button
+                          type="button"
+                          onClick={() => { setShowBell(false); applyUpdate() }}
+                          className="flex w-full items-start gap-3 border-b border-violet-400/20 bg-violet-500/10 px-4 py-3 text-left text-sm text-violet-100 hover:bg-violet-500/20"
+                        >
+                          <span className="text-lg leading-none" aria-hidden="true">🆕</span>
+                          <span className="min-w-0 flex-1">
+                            <span className="block font-bold">Hay una versión nueva</span>
+                            <span className="text-xs">{isNative ? 'Toca para descargar e instalar.' : 'Toca para actualizar la app.'}</span>
+                          </span>
+                          <span aria-hidden="true">→</span>
+                        </button>
+                      )}
+                      {!installed && (
+                        canInstall ? (
+                          <button
+                            type="button"
+                            onClick={() => { setShowBell(false); void promptInstall() }}
+                            className="flex w-full items-start gap-3 border-b border-white/5 px-4 py-3 text-left text-sm text-slate-200 hover:bg-white/5"
+                          >
+                            <span className="text-lg leading-none" aria-hidden="true">📱</span>
+                            <span className="min-w-0 flex-1">
+                              <span className="block font-bold">Instalar ANIMEVERSE</span>
+                              <span className="text-xs">Se abre como app desde tu pantalla.</span>
+                            </span>
+                            <span aria-hidden="true">→</span>
+                          </button>
+                        ) : (
+                          <Link
+                            to="/ajustes"
+                            onClick={() => setShowBell(false)}
+                            className="flex w-full items-start gap-3 border-b border-white/5 px-4 py-3 text-left text-sm text-slate-200 hover:bg-white/5"
+                          >
+                            <span className="text-lg leading-none" aria-hidden="true">📱</span>
+                            <span className="min-w-0 flex-1">
+                              <span className="block font-bold">Cómo instalar la app</span>
+                              <span className="text-xs">Te explicamos los pasos en Ajustes.</span>
+                            </span>
+                            <span aria-hidden="true">→</span>
+                          </Link>
+                        )
+                      )}
                       {notifications.length > 0 ? notifications.map((item) => (
                         <Link
                           key={item.id}
@@ -114,14 +160,15 @@ export function Header() {
                         </Link>
                       )) : (
                         <p className="px-4 py-8 text-center text-sm text-slate-400">
-                          Aquí aparecerán nuevos seguidores, mensajes, me gusta y comentarios.
+                          {user
+                            ? 'Aquí aparecerán nuevos seguidores, mensajes, me gusta y comentarios.'
+                            : 'Entra con tu cuenta para ver aquí tus novedades.'}
                         </p>
                       )}
                     </div>
                   </div>
                 )}
-              </div>
-            )}
+            </div>
 
             {user && (
               <NavLink

@@ -2,9 +2,9 @@ import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 
-// GitHub Pages publica los proyectos en https://<usuario>.github.io/<repo>/.
-// Al fijar `base`, Vite genera todas las URLs de JS/CSS/imágenes con ese prefijo.
+// Rutas relativas: funcionan igual en GitHub Pages (/animeverse/) y dentro del
+// APK de Android, donde los archivos se sirven desde la raíz de la app.
 export default defineConfig({
-  base: '/animeverse/',
+  base: './',
   plugins: [react(), tailwindcss()],
 })

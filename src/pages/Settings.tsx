@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
+import { InstallApp } from '../components/InstallApp'
 import { MoreMenu } from '../components/MoreMenu'
 import { ThemePicker } from '../components/ThemePicker'
 import { useAuth } from '../context/AuthContext'
@@ -30,10 +31,10 @@ export function Settings() {
         <div className="mt-5">
           <ThemePicker />
         </div>
-        <p className="mt-5 border-t border-white/10 pt-4 text-xs text-slate-500">
-          ¿La quieres como app? En tu celular, abre el menú del navegador y elige
-          <span className="font-bold text-slate-300"> Añadir a pantalla de inicio</span>.
-        </p>
+      </section>
+
+      <section className="mt-6">
+        <InstallApp />
       </section>
 
       <div className="mt-8 space-y-4">

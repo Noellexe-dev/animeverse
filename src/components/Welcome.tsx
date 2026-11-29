@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useAuth } from '../context/AuthContext'
 import { AuthModal } from './AuthModal'
+import { InstallApp } from './InstallApp'
 
 interface WelcomeProps {
   onEnter: () => void
@@ -58,6 +59,10 @@ export function Welcome({ onEnter }: WelcomeProps) {
         <p className="mt-8 max-w-md text-xs leading-relaxed text-slate-500">
           Como visitante puedes explorar y leer. Para publicar, opinar, seguir a otros fans y chatear necesitas crear una cuenta gratis.
         </p>
+
+        <div className="mt-6 w-full max-w-sm">
+          <InstallApp compact />
+        </div>
       </div>
 
       {showAuth && (
