@@ -148,9 +148,9 @@ export function ProfilePage() {
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6">
-            <section className="overflow-hidden rounded-3xl border border-white/10 bg-[var(--av-surface)]">
+            <section className="relative isolate overflow-hidden rounded-3xl border border-white/10 bg-[var(--av-surface)]">
         {/* Banner estilo X/Twitter: cubre todo el ancho superior */}
-        <div className="relative h-36 w-full bg-gradient-to-br from-violet-700/50 via-fuchsia-600/25 to-cyan-500/35 sm:h-52">
+        <div className="relative z-0 h-36 w-full bg-gradient-to-br from-violet-700/50 via-fuchsia-600/25 to-cyan-500/35 sm:h-52">
           {profile.banner_url && (
             <img
               src={profile.banner_url}
@@ -161,9 +161,9 @@ export function ProfilePage() {
           )}
         </div>
 
-        <div className="px-4 pb-5 sm:px-8 sm:pb-8">
+        <div className="relative z-10 px-4 pb-5 sm:px-8 sm:pb-8">
           <div className="flex flex-wrap items-end justify-between gap-3">
-            <div className="-mt-12 shrink-0 sm:-mt-16">
+            <div className="relative z-20 -mt-12 shrink-0 sm:-mt-16">
               {profile.avatar_url ? (
                 <img
                   src={profile.avatar_url}
