@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
+import { HashtagMenu } from './HashtagMenu'
 import { MoreMenu } from './MoreMenu'
 import { useAuth } from '../context/AuthContext'
 import { useCatalog } from '../context/CatalogContext'
@@ -11,14 +12,14 @@ interface PostCardProps {
   onLike: (id: string) => void
   onComment: (id: string, text: string) => void
   onDelete: (id: string) => void
-  onTagClick?: (tag: string) => void
 }
 
-export function PostCard({ post, onLike, onComment, onDelete, onTagClick }: PostCardProps) {
+export function PostCard({ post, onLike, onComment, onDelete }: PostCardProps) {
   const { user } = useAuth()
   const { animes } = useCatalog()
   const [comment, setComment] = useState('')
   const [showComments, setShowComments] = useState(false)
+  const [tagMenu, setTagMenu] = useState<string | null>(null)
   const anime = post.anime_id ? animes.find((item) => item.id === post.anime_id) : null
   const isMine = post.user_id === user?.id
 
@@ -70,9 +71,10 @@ export function PostCard({ post, onLike, onComment, onDelete, onTagClick }: Post
 
       {post.text && (
         <p className="mt-4 whitespace-pre-wrap leading-relaxed text-slate-200">
-          {renderTextWithHashtags(post.text)}
+          {renderTextWithHashtags(post.text, setTagMenu)}
         </p>
       )}
+      {tagMenu && <HashtagMenu tag={tagMenu} onClose={() => setTagMenu(null)} />}
 
       {post.image_url && (
         <img src={post.image_url} alt="Imagen de la publicación" loading="lazy" className="mt-4 max-h-[28rem] w-full rounded-xl border border-white/10 object-cover" />
@@ -90,11 +92,6 @@ export function PostCard({ post, onLike, onComment, onDelete, onTagClick }: Post
         <button type="button" onClick={() => setShowComments((value) => !value)} className="flex items-center gap-1.5 text-slate-400 hover:text-cyan-300">
           💬 {post.comments?.length ?? 0}
         </button>
-        {onTagClick && (
-          <span className="ml-auto text-xs text-slate-500">
-            {(post.text?.match(/#[\p{L}\p{N}_]+/gu) ?? []).slice(0, 2).join(' ')}
-          </span>
-        )}
       </div>
 
       {showComments && (

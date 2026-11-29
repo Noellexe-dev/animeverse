@@ -16,13 +16,18 @@ export function parseHashtags(text: string | null): string[] {
   return Array.from(new Set(matches.map((tag) => tag.toLowerCase())))
 }
 
-export function renderTextWithHashtags(text: string | null) {
+export function renderTextWithHashtags(text: string | null, onTagClick?: (tag: string) => void) {
   if (!text) return null
   return text.split(/(#[\p{L}\p{N}_]+)/gu).map((part, index) =>
     part.startsWith('#') ? (
-      <span key={index} className="font-semibold text-cyan-300">
+      <button
+        key={index}
+        type="button"
+        onClick={() => onTagClick?.(part.toLowerCase())}
+        className="font-semibold text-cyan-300 hover:underline"
+      >
         {part}
-      </span>
+      </button>
     ) : (
       <span key={index}>{part}</span>
     ),
