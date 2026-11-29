@@ -6,7 +6,6 @@ import { useRelease } from '../context/ReleaseContext'
 import { timeAgo } from '../utils/format'
 import { AuthModal } from './AuthModal'
 import { useInstallApp } from './InstallApp'
-import { ThemePicker } from './ThemePicker'
 
 const linkClass = ({ isActive }: { isActive: boolean }) =>
   `shrink-0 whitespace-nowrap rounded-full px-3 py-2 text-sm font-medium transition-colors ${
@@ -26,30 +25,26 @@ const iconFor = {
 export function Header() {
   const { user, profile, signOut } = useAuth()
   const { notifications, hasUnread, hasChatUnread, dismissNotification, clearNotifications } = useNotifications()
-  const { update, isNative, applyUpdate } = useRelease()
+  const { update, applyUpdate } = useRelease()
   const { canInstall, installed, promptInstall } = useInstallApp()
   const [showAuth, setShowAuth] = useState(false)
   const [showBell, setShowBell] = useState(false)
-  const [showThemes, setShowThemes] = useState(false)
   const bellRef = useRef<HTMLDivElement>(null)
-  const themesRef = useRef<HTMLDivElement>(null)
   const location = useLocation()
 
   useEffect(() => {
     setShowBell(false)
-    setShowThemes(false)
   }, [location.pathname])
 
   useEffect(() => {
-    if (!showBell && !showThemes) return
+    if (!showBell) return
     const handleClick = (event: MouseEvent) => {
       const target = event.target as Node
       if (showBell && !bellRef.current?.contains(target)) setShowBell(false)
-      if (showThemes && !themesRef.current?.contains(target)) setShowThemes(false)
     }
     document.addEventListener('mousedown', handleClick)
     return () => document.removeEventListener('mousedown', handleClick)
-  }, [showBell, showThemes])
+  }, [showBell])
 
   return (
     <header className="site-header sticky top-0 z-40 shrink-0 border-b border-white/10 bg-[var(--av-bg)]/90 backdrop-blur-lg">
@@ -63,25 +58,6 @@ export function Header() {
           </Link>
 
           <div className="flex items-center gap-0.5 sm:gap-1">
-            <div className="relative" ref={themesRef}>
-              <button
-                type="button"
-                onClick={() => setShowThemes((value) => !value)}
-                aria-label="Cambiar tema"
-                aria-expanded={showThemes}
-                title="Cambiar tema"
-                className={`grid h-10 w-10 place-items-center rounded-full text-lg transition-colors ${showThemes ? 'bg-violet-500/20' : 'hover:bg-white/5'}`}
-              >
-                🎨
-              </button>
-              {showThemes && (
-                <div className="no-scrollbar absolute left-1/2 top-full z-50 mt-2 max-h-[70dvh] w-[min(22rem,calc(100vw-1.5rem))] -translate-x-1/2 overflow-y-auto rounded-2xl border border-white/15 bg-[var(--av-surface-2)] p-4 shadow-2xl shadow-black/60 sm:left-auto sm:right-0 sm:translate-x-0">
-                  <p className="mb-3 font-bold text-white">Personaliza la página</p>
-                  <ThemePicker compact />
-                </div>
-              )}
-            </div>
-
             <div className="relative" ref={bellRef}>
               <button
                 type="button"
@@ -110,8 +86,11 @@ export function Header() {
                         >
                           <span className="text-lg leading-none" aria-hidden="true">🆕</span>
                           <span className="min-w-0 flex-1">
-                            <span className="block font-bold">Hay una versión nueva</span>
-                            <span className="text-xs">{isNative ? 'Toca para descargar e instalar.' : 'Toca para actualizar la app.'}</span>
+                            <span className="block font-bold">Novedades de {update.label ?? 'esta versión'}</span>
+                            {update.notes?.slice(0, 2).map((note) => (
+                              <span key={note} className="mt-0.5 block text-xs leading-snug">• {note}</span>
+                            ))}
+                            <span className="mt-1 block text-xs text-violet-200/70">Toca para actualizar.</span>
                           </span>
                           <span aria-hidden="true">→</span>
                         </button>
@@ -217,12 +196,15 @@ export function Header() {
           <NavLink to="/" end className={linkClass}>Explorar</NavLink>
           <NavLink to="/comunidad" className={linkClass}>Comunidad</NavLink>
           {user && (
-            <span className="relative shrink-0">
-              <NavLink to="/chats" className={linkClass}>Mensajes</NavLink>
+            <NavLink
+              to="/chats"
+              className={({ isActive }) => `${linkClass({ isActive })} relative`}
+            >
+              Mensajes
               {hasChatUnread && (
                 <span className="pointer-events-none absolute right-1 top-1 h-2 w-2 rounded-full bg-rose-500 ring-2 ring-[var(--av-bg)]" aria-label="Mensajes nuevos" />
               )}
-            </span>
+            </NavLink>
           )}
         </nav>
       </div>
