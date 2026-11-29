@@ -24,7 +24,7 @@ export default function App() {
 
   if (loading) {
     return (
-      <div className="grid min-h-screen place-items-center bg-[#0b0b14]">
+      <div className="grid min-h-screen place-items-center bg-[var(--av-bg)]">
         <div className="h-10 w-10 animate-spin rounded-full border-2 border-white/10 border-t-violet-500" />
       </div>
     )
@@ -39,7 +39,7 @@ export default function App() {
   }
 
   return (
-    <div className={`flex flex-col bg-[#0b0b14] ${isChats ? 'h-screen overflow-hidden' : 'min-h-screen'}`}>
+    <div className={`flex flex-col bg-[var(--av-bg)] ${isChats ? 'h-screen overflow-hidden' : 'min-h-screen'}`}>
       {!entered && <Welcome onEnter={() => setEntered(true)} />}
       <Header />
       <main className={isChats ? 'min-h-0 flex-1 overflow-hidden' : 'flex-1'}>

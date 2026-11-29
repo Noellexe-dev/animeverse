@@ -301,7 +301,7 @@ export function CatalogPanel() {
             onChange={(event) => setSourceQuery(event.target.value)}
             onKeyDown={(event) => { if (event.key === 'Enter') void handleFetchSource() }}
             placeholder="Ej. Frieren, Naruto, Jujutsu Kaisen…"
-            className="mt-4 w-full rounded-xl border border-white/10 bg-[#141423] px-4 py-3 text-white placeholder:text-slate-500 focus:border-cyan-400 focus:outline-none"
+            className="mt-4 w-full rounded-xl border border-white/10 bg-[var(--av-surface)] px-4 py-3 text-white placeholder:text-slate-500 focus:border-cyan-400 focus:outline-none"
           />
         )}
 
@@ -346,7 +346,7 @@ export function CatalogPanel() {
               return (
                 <article
                   key={item.sourceId}
-                  className={`flex gap-3 rounded-xl border p-3 ${selected ? 'border-cyan-400 bg-cyan-500/10' : 'border-white/10 bg-[#141423]'}`}
+                  className={`flex gap-3 rounded-xl border p-3 ${selected ? 'border-cyan-400 bg-cyan-500/10' : 'border-white/10 bg-[var(--av-surface)]'}`}
                 >
                   <label className={`flex w-full gap-3 ${duplicate ? 'cursor-not-allowed opacity-60' : 'cursor-pointer'}`}>
                     <input
@@ -408,19 +408,19 @@ export function CatalogPanel() {
           <div className="grid gap-4 sm:grid-cols-2">
             <label className="sm:col-span-2">
               <span className="mb-2 block text-xs font-semibold uppercase text-slate-400">Nombre *</span>
-              <input value={form.title} onChange={(event) => set('title', event.target.value)} className="w-full rounded-xl border border-white/10 bg-[#141423] px-4 py-3 text-white focus:border-violet-400 focus:outline-none" placeholder="Ej. Frieren: Beyond Journey's End" />
+              <input value={form.title} onChange={(event) => set('title', event.target.value)} className="w-full rounded-xl border border-white/10 bg-[var(--av-surface)] px-4 py-3 text-white focus:border-violet-400 focus:outline-none" placeholder="Ej. Frieren: Beyond Journey's End" />
             </label>
             <label>
               <span className="mb-2 block text-xs font-semibold uppercase text-slate-400">Rōmaji</span>
-              <input value={form.romaji} onChange={(event) => set('romaji', event.target.value)} className="w-full rounded-xl border border-white/10 bg-[#141423] px-4 py-3 text-white focus:border-violet-400 focus:outline-none" placeholder="Sōsō no Frieren" />
+              <input value={form.romaji} onChange={(event) => set('romaji', event.target.value)} className="w-full rounded-xl border border-white/10 bg-[var(--av-surface)] px-4 py-3 text-white focus:border-violet-400 focus:outline-none" placeholder="Sōsō no Frieren" />
             </label>
             <label>
               <span className="mb-2 block text-xs font-semibold uppercase text-slate-400">Japonés</span>
-              <input value={form.japaneseTitle} onChange={(event) => set('japaneseTitle', event.target.value)} className="w-full rounded-xl border border-white/10 bg-[#141423] px-4 py-3 text-white focus:border-violet-400 focus:outline-none" placeholder="葬送のフリーレン" />
+              <input value={form.japaneseTitle} onChange={(event) => set('japaneseTitle', event.target.value)} className="w-full rounded-xl border border-white/10 bg-[var(--av-surface)] px-4 py-3 text-white focus:border-violet-400 focus:outline-none" placeholder="葬送のフリーレン" />
             </label>
             <label className="sm:col-span-2">
               <span className="mb-2 block text-xs font-semibold uppercase text-slate-400">Inglés</span>
-              <input value={form.englishTitle} onChange={(event) => set('englishTitle', event.target.value)} className="w-full rounded-xl border border-white/10 bg-[#141423] px-4 py-3 text-white focus:border-violet-400 focus:outline-none" placeholder="Frieren: Beyond Journey's End" />
+              <input value={form.englishTitle} onChange={(event) => set('englishTitle', event.target.value)} className="w-full rounded-xl border border-white/10 bg-[var(--av-surface)] px-4 py-3 text-white focus:border-violet-400 focus:outline-none" placeholder="Frieren: Beyond Journey's End" />
             </label>
           </div>
 
@@ -437,7 +437,7 @@ export function CatalogPanel() {
                   📤 Subir imagen de portada
                   <input type="file" accept="image/*" onChange={handleImage} className="hidden" />
                 </label>
-                <input value={form.image} onChange={(event) => set('image', event.target.value)} placeholder="O pega aquí una URL de imagen" className="w-full rounded-xl border border-white/10 bg-[#141423] px-4 py-3 text-sm text-white placeholder:text-slate-500 focus:border-violet-400 focus:outline-none" />
+                <input value={form.image} onChange={(event) => set('image', event.target.value)} placeholder="O pega aquí una URL de imagen" className="w-full rounded-xl border border-white/10 bg-[var(--av-surface)] px-4 py-3 text-sm text-white placeholder:text-slate-500 focus:border-violet-400 focus:outline-none" />
               </div>
             </div>
           </div>
@@ -445,37 +445,37 @@ export function CatalogPanel() {
           <div className="grid gap-4 sm:grid-cols-2">
             <label>
               <span className="mb-2 block text-xs font-semibold uppercase text-slate-400">Estado</span>
-              <select value={form.status} onChange={(event) => set('status', event.target.value as AnimeStatus)} className="w-full rounded-xl border border-white/10 bg-[#141423] px-4 py-3 text-white focus:border-violet-400 focus:outline-none">
+              <select value={form.status} onChange={(event) => set('status', event.target.value as AnimeStatus)} className="w-full rounded-xl border border-white/10 bg-[var(--av-surface)] px-4 py-3 text-white focus:border-violet-400 focus:outline-none">
                 {statusOptions.map((option) => <option key={option} value={option}>{option}</option>)}
               </select>
             </label>
             <label>
               <span className="mb-2 block text-xs font-semibold uppercase text-slate-400">Año de estreno</span>
-              <input type="number" value={form.year} onChange={(event) => set('year', event.target.value)} className="w-full rounded-xl border border-white/10 bg-[#141423] px-4 py-3 text-white focus:border-violet-400 focus:outline-none" placeholder="2026" />
+              <input type="number" value={form.year} onChange={(event) => set('year', event.target.value)} className="w-full rounded-xl border border-white/10 bg-[var(--av-surface)] px-4 py-3 text-white focus:border-violet-400 focus:outline-none" placeholder="2026" />
             </label>
             <label>
               <span className="mb-2 block text-xs font-semibold uppercase text-slate-400">Capítulos</span>
-              <input type="number" value={form.episodes} onChange={(event) => set('episodes', event.target.value)} className="w-full rounded-xl border border-white/10 bg-[#141423] px-4 py-3 text-white focus:border-violet-400 focus:outline-none" placeholder="12" />
+              <input type="number" value={form.episodes} onChange={(event) => set('episodes', event.target.value)} className="w-full rounded-xl border border-white/10 bg-[var(--av-surface)] px-4 py-3 text-white focus:border-violet-400 focus:outline-none" placeholder="12" />
             </label>
             <label>
               <span className="mb-2 block text-xs font-semibold uppercase text-slate-400">Puntuación</span>
-              <input type="number" step="0.1" value={form.rating} onChange={(event) => set('rating', event.target.value)} className="w-full rounded-xl border border-white/10 bg-[#141423] px-4 py-3 text-white focus:border-violet-400 focus:outline-none" placeholder="8.5" />
+              <input type="number" step="0.1" value={form.rating} onChange={(event) => set('rating', event.target.value)} className="w-full rounded-xl border border-white/10 bg-[var(--av-surface)] px-4 py-3 text-white focus:border-violet-400 focus:outline-none" placeholder="8.5" />
             </label>
             <label>
               <span className="mb-2 block text-xs font-semibold uppercase text-slate-400">Estudio</span>
-              <input value={form.studio} onChange={(event) => set('studio', event.target.value)} className="w-full rounded-xl border border-white/10 bg-[#141423] px-4 py-3 text-white focus:border-violet-400 focus:outline-none" />
+              <input value={form.studio} onChange={(event) => set('studio', event.target.value)} className="w-full rounded-xl border border-white/10 bg-[var(--av-surface)] px-4 py-3 text-white focus:border-violet-400 focus:outline-none" />
             </label>
             <label>
               <span className="mb-2 block text-xs font-semibold uppercase text-slate-400">Creador / autor</span>
-              <input value={form.creator} onChange={(event) => set('creator', event.target.value)} className="w-full rounded-xl border border-white/10 bg-[#141423] px-4 py-3 text-white focus:border-violet-400 focus:outline-none" />
+              <input value={form.creator} onChange={(event) => set('creator', event.target.value)} className="w-full rounded-xl border border-white/10 bg-[var(--av-surface)] px-4 py-3 text-white focus:border-violet-400 focus:outline-none" />
             </label>
             <label className="sm:col-span-2">
               <span className="mb-2 block text-xs font-semibold uppercase text-slate-400">Géneros (separados por coma)</span>
-              <input value={form.genres} onChange={(event) => set('genres', event.target.value)} className="w-full rounded-xl border border-white/10 bg-[#141423] px-4 py-3 text-white focus:border-violet-400 focus:outline-none" placeholder="Acción, Drama, Fantasía" />
+              <input value={form.genres} onChange={(event) => set('genres', event.target.value)} className="w-full rounded-xl border border-white/10 bg-[var(--av-surface)] px-4 py-3 text-white focus:border-violet-400 focus:outline-none" placeholder="Acción, Drama, Fantasía" />
             </label>
             <label className="sm:col-span-2">
               <span className="mb-2 block text-xs font-semibold uppercase text-slate-400">Sinopsis</span>
-              <textarea value={form.synopsis} onChange={(event) => set('synopsis', event.target.value)} rows={4} className="w-full resize-y rounded-xl border border-white/10 bg-[#141423] px-4 py-3 text-white focus:border-violet-400 focus:outline-none" />
+              <textarea value={form.synopsis} onChange={(event) => set('synopsis', event.target.value)} rows={4} className="w-full resize-y rounded-xl border border-white/10 bg-[var(--av-surface)] px-4 py-3 text-white focus:border-violet-400 focus:outline-none" />
             </label>
           </div>
 

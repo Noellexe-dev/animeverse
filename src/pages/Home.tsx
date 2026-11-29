@@ -80,7 +80,7 @@ export function Home() {
             <select
               value={genre}
               onChange={(event) => setGenre(event.target.value)}
-              className="w-full rounded-xl border border-white/10 bg-[#141423] px-4 py-3 text-white focus:border-violet-400 focus:outline-none"
+              className="w-full rounded-xl border border-white/10 bg-[var(--av-surface)] px-4 py-3 text-white focus:border-violet-400 focus:outline-none"
             >
               <option value="Todos">Todos los géneros</option>
               {allGenres.map((item) => <option key={item} value={item}>{item}</option>)}

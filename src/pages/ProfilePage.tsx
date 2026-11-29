@@ -163,7 +163,7 @@ export function ProfilePage() {
         </div>
 
         {editing && (
-          <form onSubmit={saveProfile} className="mt-6 space-y-4 rounded-2xl border border-white/10 bg-[#141423] p-5 text-left">
+          <form onSubmit={saveProfile} className="mt-6 space-y-4 rounded-2xl border border-white/10 bg-[var(--av-surface)] p-5 text-left">
             <div className="flex flex-wrap items-center gap-4 rounded-xl border border-white/10 bg-white/5 p-4">
               {avatarPreview ? (
                 <img src={avatarPreview} alt="Vista previa" className="h-16 w-16 rounded-xl object-cover" />

@@ -4,6 +4,7 @@ import { useAuth } from '../context/AuthContext'
 import { useNotifications } from '../context/NotificationsContext'
 import { timeAgo } from '../utils/format'
 import { AuthModal } from './AuthModal'
+import { ThemePicker } from './ThemePicker'
 
 const linkClass = ({ isActive }: { isActive: boolean }) =>
   `rounded-full px-3 py-2 text-sm font-medium transition-colors sm:px-4 ${
@@ -25,26 +26,33 @@ export function Header() {
   const { notifications, hasUnread, hasChatUnread, dismissNotification, clearNotifications } = useNotifications()
   const [showAuth, setShowAuth] = useState(false)
   const [showBell, setShowBell] = useState(false)
+  const [showThemes, setShowThemes] = useState(false)
   const bellRef = useRef<HTMLDivElement>(null)
+  const themesRef = useRef<HTMLDivElement>(null)
   const location = useLocation()
 
-  useEffect(() => setShowBell(false), [location.pathname])
+  useEffect(() => {
+    setShowBell(false)
+    setShowThemes(false)
+  }, [location.pathname])
 
   useEffect(() => {
-    if (!showBell) return
+    if (!showBell && !showThemes) return
     const handleClick = (event: MouseEvent) => {
-      if (!bellRef.current?.contains(event.target as Node)) setShowBell(false)
+      const target = event.target as Node
+      if (showBell && !bellRef.current?.contains(target)) setShowBell(false)
+      if (showThemes && !themesRef.current?.contains(target)) setShowThemes(false)
     }
     document.addEventListener('mousedown', handleClick)
     return () => document.removeEventListener('mousedown', handleClick)
-  }, [showBell])
+  }, [showBell, showThemes])
 
   function openBell() {
     setShowBell((value) => !value)
   }
 
   return (
-    <header className="sticky top-0 z-40 shrink-0 border-b border-white/10 bg-[#0b0b14]/80 backdrop-blur-lg">
+    <header className="sticky top-0 z-40 shrink-0 border-b border-white/10 bg-[var(--av-bg)]/80 backdrop-blur-lg">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-6">
         <Link to="/" className="flex items-center gap-3" aria-label="ANIMEVERSE - Inicio">
           <span className="grid h-9 w-9 place-items-center rounded-xl bg-gradient-to-br from-violet-500 to-cyan-400 text-sm font-black text-white shadow-lg shadow-violet-900/40">
@@ -60,10 +68,28 @@ export function Header() {
             <span className="relative">
               <NavLink to="/chats" className={linkClass}>Mensajes</NavLink>
               {hasChatUnread && (
-                <span className="pointer-events-none absolute right-1 top-1 h-2 w-2 rounded-full bg-rose-500 ring-2 ring-[#0b0b14]" aria-label="Mensajes nuevos" />
+                <span className="pointer-events-none absolute right-1 top-1 h-2 w-2 rounded-full bg-rose-500 ring-2 ring-[var(--av-bg)]" aria-label="Mensajes nuevos" />
               )}
             </span>
           )}
+          <div className="relative" ref={themesRef}>
+            <button
+              type="button"
+              onClick={() => setShowThemes((value) => !value)}
+              aria-label="Cambiar tema"
+              aria-expanded={showThemes}
+              title="Cambiar tema"
+              className={`grid h-10 w-10 place-items-center rounded-full text-lg transition-colors ${showThemes ? 'bg-violet-500/20' : 'hover:bg-white/5'}`}
+            >
+              🎨
+            </button>
+            {showThemes && (
+              <div className="absolute right-0 z-50 mt-2 max-h-[70vh] w-[min(20rem,calc(100vw-2rem))] overflow-y-auto rounded-2xl border border-white/15 bg-[var(--av-surface-2)] p-4 shadow-2xl shadow-black/60">
+                <p className="mb-3 font-bold text-white">Personaliza la página</p>
+                <ThemePicker compact />
+              </div>
+            )}
+          </div>
           {user && (
             <div className="relative" ref={bellRef}>
               <button
@@ -75,11 +101,11 @@ export function Header() {
               >
                 🔔
                 {hasUnread && (
-                  <span className="absolute right-1.5 top-1.5 h-2.5 w-2.5 rounded-full bg-rose-500 ring-2 ring-[#0b0b14]" />
+                  <span className="absolute right-1.5 top-1.5 h-2.5 w-2.5 rounded-full bg-rose-500 ring-2 ring-[var(--av-bg)]" />
                 )}
               </button>
               {showBell && (
-                <div className="absolute right-0 z-50 mt-2 w-[min(22rem,calc(100vw-2rem))] overflow-hidden rounded-2xl border border-white/15 bg-[#1b1b2b] shadow-2xl shadow-black/60">
+                <div className="absolute right-0 z-50 mt-2 w-[min(22rem,calc(100vw-2rem))] overflow-hidden rounded-2xl border border-white/15 bg-[var(--av-surface-2)] shadow-2xl shadow-black/60">
                   <div className="flex items-center justify-between border-b border-white/10 px-4 py-3">
                     <h2 className="font-bold text-white">Notificaciones</h2>
                     <button type="button" onClick={clearNotifications} className="text-xs text-slate-400 hover:text-violet-300">Borrar todo</button>

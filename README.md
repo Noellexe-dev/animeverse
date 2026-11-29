@@ -1,6 +1,13 @@
-# ANIMEVERSE V6
+# ANIMEVERSE V7
 
-Catálogo amplio de animes importado desde AniList + red social para fans, con fotos de perfil, portadas editables, chats, opiniones con estrellas y panel de administración. React + Vite + TypeScript + Tailwind + Supabase. Publicado en GitHub Pages en `/animeverse/`.
+Catálogo amplio de animes importado desde AniList + red social para fans, con fotos de perfil, portadas editables, chats, opiniones con estrellas, panel de administración y 8 estilos visuales. React + Vite + TypeScript + Tailwind + Supabase. Publicado en GitHub Pages en `/animeverse/`.
+
+## Cambios de la V7
+
+- **8 estilos para toda la página**: ANIMEVERSE, Retro, Pirata, Y2K, Frutiger Aero, Frutiger Eco, Frutiger Metro y Punk. Cambian colores, fuentes, esquinas y fondos de toda la app.
+- **Cada estilo en 3 modos**: **Blanco**, **Negro** o **Sistema** (sigue el ajuste de tu dispositivo).
+- **Dónde cambiarlo**: botón 🎨 en la barra superior (disponible también para visitantes) o en **⚙ Ajustes → Personaliza la página**.
+- **Preferencia por navegador**: se guarda sola en este dispositivo. No pide cuenta, no necesita SQL nuevo y no muestra contadores.
 
 ## Cambios de la V6
 
@@ -66,10 +73,10 @@ Opcional: si quieres arreglar también la base de datos, ejecuta `SUPABASE-FIX-V
 
 ## Subir a GitHub
 
-1. Abre la carpeta `ANIMEVERSE-V4-LISTO` (al mismo nivel que esta). Ya trae `SUPABASE-CATALOG-V5.sql` y `SUPABASE-CATALOG-V6.sql`.
+1. Abre la carpeta `ANIMEVERSE-V4-LISTO` (al mismo nivel que esta). Ya trae los SQL de la V2 a la V6.
 2. GitHub → tu repo `Noellexe-dev/animeverse` → **Add file → Upload files**.
 3. Arrastra **todo el contenido** de esa carpeta.
-4. Mensaje: `ANIMEVERSE V6: importar animes desde AniList sin repetirlos`.
+4. Mensaje: `ANIMEVERSE V7: 8 temas visuales con modo blanco, negro y sistema`.
 5. **Commit changes**.
 6. Si todavía están en el repo, **Delete file** (en la web de GitHub) en estos 3 archivos que ya no se usan:
    - `src/pages/Favorites.tsx`

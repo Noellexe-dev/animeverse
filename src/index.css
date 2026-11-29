@@ -1,5 +1,328 @@
 @import 'tailwindcss';
 
+/* Los colores de Tailwind apuntan a variables del tema activo. Así, clases como
+   text-white, bg-white/5 o from-violet-600 cambian con el estilo elegido. */
+@theme inline {
+  --color-white: var(--c-white);
+  --color-black: var(--c-black);
+
+  --color-slate-200: var(--c-slate-200);
+  --color-slate-300: var(--c-slate-300);
+  --color-slate-400: var(--c-slate-400);
+  --color-slate-500: var(--c-slate-500);
+  --color-slate-600: var(--c-slate-600);
+  --color-slate-700: var(--c-slate-700);
+  --color-slate-950: var(--c-slate-950);
+
+  --color-violet-100: var(--c-violet-100);
+  --color-violet-200: var(--c-violet-200);
+  --color-violet-300: var(--c-violet-300);
+  --color-violet-400: var(--c-violet-400);
+  --color-violet-500: var(--c-violet-500);
+  --color-violet-600: var(--c-violet-600);
+  --color-violet-900: var(--c-violet-900);
+
+  --color-cyan-200: var(--c-cyan-200);
+  --color-cyan-300: var(--c-cyan-300);
+  --color-cyan-400: var(--c-cyan-400);
+  --color-cyan-500: var(--c-cyan-500);
+  --color-cyan-600: var(--c-cyan-600);
+
+  --color-amber-100: var(--c-amber-100);
+  --color-amber-200: var(--c-amber-200);
+  --color-amber-300: var(--c-amber-300);
+  --color-amber-400: var(--c-amber-400);
+  --color-amber-500: var(--c-amber-500);
+
+  --color-rose-200: var(--c-rose-200);
+  --color-rose-300: var(--c-rose-300);
+  --color-rose-400: var(--c-rose-400);
+  --color-rose-500: var(--c-rose-500);
+
+  --color-emerald-200: var(--c-emerald-200);
+  --color-emerald-300: var(--c-emerald-300);
+  --color-emerald-500: var(--c-emerald-500);
+
+  --color-pink-500: var(--c-pink-500);
+}
+
+/* Base: ANIMEVERSE en modo oscuro. */
+:root,
+:root[data-mode='dark'] {
+  --c-white: #f8fafc;
+  --c-black: #050508;
+  --c-slate-200: #e2e8f0;
+  --c-slate-300: #cbd5e1;
+  --c-slate-400: #94a3b8;
+  --c-slate-500: #64748b;
+  --c-slate-600: #475569;
+  --c-slate-700: #334155;
+  --c-slate-950: #020617;
+  --mix-tone: #ffffff;
+
+  --accent: #8b5cf6;
+  --on-accent: #ffffff;
+  --accent2: #22d3ee;
+  --gold: #fbbf24;
+  --danger: #f43f5e;
+  --success: #34d399;
+  --pink: #ec4899;
+
+  --av-font: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --av-bg: #0b0b14;
+  --av-surface: #141423;
+  --av-surface-2: #1b1b2b;
+}
+
+/* Modo claro: el texto pasa a ser oscuro y los acentos se oscurecen un poco. */
+:root[data-mode='light'] {
+  --c-white: #1e293b;
+  --c-black: #050508;
+  --c-slate-200: #334155;
+  --c-slate-300: #475569;
+  --c-slate-400: #52627a;
+  --c-slate-500: #64748b;
+  --c-slate-600: #94a3b8;
+  --c-slate-700: #cbd5e1;
+  --c-slate-950: #f8fafc;
+  --mix-tone: #000000;
+
+  --accent: #7c3aed;
+  --on-accent: #ffffff;
+  --accent2: #0891b2;
+  --gold: #b45309;
+  --danger: #e11d48;
+  --success: #059669;
+  --pink: #db2777;
+
+  --av-bg: #f8fafc;
+  --av-surface: #ffffff;
+  --av-surface-2: #f1f5f9;
+}
+
+/* Tonos derivados: en oscuro se mezclan con blanco y en claro con negro. */
+:root {
+  --c-violet-600: var(--accent);
+  --c-violet-500: color-mix(in oklab, var(--accent), var(--mix-tone) 12%);
+  --c-violet-400: color-mix(in oklab, var(--accent), var(--mix-tone) 25%);
+  --c-violet-300: color-mix(in oklab, var(--accent), var(--mix-tone) 40%);
+  --c-violet-200: color-mix(in oklab, var(--accent), var(--mix-tone) 55%);
+  --c-violet-100: color-mix(in oklab, var(--accent), var(--mix-tone) 72%);
+  --c-violet-900: color-mix(in oklab, var(--accent), #000000 45%);
+
+  --c-cyan-600: color-mix(in oklab, var(--accent2), #000000 12%);
+  --c-cyan-500: var(--accent2);
+  --c-cyan-400: color-mix(in oklab, var(--accent2), var(--mix-tone) 18%);
+  --c-cyan-300: color-mix(in oklab, var(--accent2), var(--mix-tone) 35%);
+  --c-cyan-200: color-mix(in oklab, var(--accent2), var(--mix-tone) 55%);
+
+  --c-amber-500: var(--gold);
+  --c-amber-400: color-mix(in oklab, var(--gold), var(--mix-tone) 12%);
+  --c-amber-300: color-mix(in oklab, var(--gold), var(--mix-tone) 25%);
+  --c-amber-200: color-mix(in oklab, var(--gold), var(--mix-tone) 45%);
+  --c-amber-100: color-mix(in oklab, var(--gold), var(--mix-tone) 70%);
+
+  --c-rose-500: var(--danger);
+  --c-rose-400: color-mix(in oklab, var(--danger), var(--mix-tone) 15%);
+  --c-rose-300: color-mix(in oklab, var(--danger), var(--mix-tone) 30%);
+  --c-rose-200: color-mix(in oklab, var(--danger), var(--mix-tone) 50%);
+
+  --c-emerald-500: var(--success);
+  --c-emerald-300: color-mix(in oklab, var(--success), var(--mix-tone) 25%);
+  --c-emerald-200: color-mix(in oklab, var(--success), var(--mix-tone) 45%);
+
+  --c-pink-500: var(--pink);
+}
+
+/* ---------- Retro ---------- */
+:root[data-theme='retro'] {
+  --accent: #4ade80;
+  --on-accent: #052e16;
+  --accent2: #a3e635;
+  --gold: #facc15;
+  --danger: #f87171;
+  --success: #4ade80;
+  --pink: #f472b6;
+  --av-font: 'Courier New', ui-monospace, SFMono-Regular, monospace;
+  --av-bg: #0d0f0d;
+  --av-surface: #151a15;
+  --av-surface-2: #1d241d;
+}
+:root[data-theme='retro'][data-mode='light'] {
+  --accent: #15803d;
+  --on-accent: #ffffff;
+  --accent2: #4d7c0f;
+  --gold: #a16207;
+  --danger: #b91c1c;
+  --success: #15803d;
+  --pink: #be185d;
+  --av-bg: #f4f1e1;
+  --av-surface: #fffdf2;
+  --av-surface-2: #eae6ce;
+}
+
+/* ---------- Pirata ---------- */
+:root[data-theme='pirata'] {
+  --accent: #d4a017;
+  --on-accent: #1a120b;
+  --accent2: #f3e5ab;
+  --gold: #e0b641;
+  --danger: #dc2626;
+  --success: #65a30d;
+  --pink: #c084fc;
+  --av-font: Georgia, 'Times New Roman', serif;
+  --av-bg: #1a120b;
+  --av-surface: #2a1e12;
+  --av-surface-2: #372815;
+}
+:root[data-theme='pirata'][data-mode='light'] {
+  --accent: #92610a;
+  --on-accent: #ffffff;
+  --accent2: #8a6d2f;
+  --gold: #a16207;
+  --danger: #b91c1c;
+  --success: #4d7c0f;
+  --pink: #9333ea;
+  --av-bg: #f5ead2;
+  --av-surface: #fff8e7;
+  --av-surface-2: #ecdcb8;
+}
+
+/* ---------- Y2K ---------- */
+:root[data-theme='y2k'] {
+  --accent: #ff69b4;
+  --on-accent: #12061f;
+  --accent2: #22d3ee;
+  --gold: #fde047;
+  --danger: #fb7185;
+  --success: #4ade80;
+  --pink: #ff69b4;
+  --av-font: 'Trebuchet MS', Verdana, Geneva, sans-serif;
+  --av-bg: #12061f;
+  --av-surface: #241035;
+  --av-surface-2: #34164b;
+}
+:root[data-theme='y2k'][data-mode='light'] {
+  --accent: #db2777;
+  --on-accent: #ffffff;
+  --accent2: #0891b2;
+  --gold: #a16207;
+  --danger: #e11d48;
+  --success: #059669;
+  --pink: #db2777;
+  --av-bg: #fdf4ff;
+  --av-surface: #ffffff;
+  --av-surface-2: #fae8ff;
+}
+
+/* ---------- Frutiger Aero ---------- */
+:root[data-theme='frutiger-aero'] {
+  --accent: #0ea5e9;
+  --on-accent: #ffffff;
+  --accent2: #38bdf8;
+  --gold: #fbbd23;
+  --danger: #f43f5e;
+  --success: #22c55e;
+  --pink: #38bdf8;
+  --av-font: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  --av-bg: #071a2b;
+  --av-surface: #102b43;
+  --av-surface-2: #17395a;
+}
+:root[data-theme='frutiger-aero'][data-mode='light'] {
+  --accent: #0284c7;
+  --on-accent: #ffffff;
+  --accent2: #0ea5e9;
+  --gold: #b45309;
+  --danger: #e11d48;
+  --success: #059669;
+  --pink: #0284c7;
+  --av-bg: #eaf7ff;
+  --av-surface: #ffffff;
+  --av-surface-2: #dceffb;
+}
+
+/* ---------- Frutiger Eco ---------- */
+:root[data-theme='frutiger-eco'] {
+  --accent: #22a06b;
+  --on-accent: #ffffff;
+  --accent2: #65a30d;
+  --gold: #ca8a04;
+  --danger: #f43f5e;
+  --success: #4ade80;
+  --pink: #34d399;
+  --av-font: 'Segoe UI', 'Trebuchet MS', Verdana, sans-serif;
+  --av-bg: #0c1a12;
+  --av-surface: #14291c;
+  --av-surface-2: #1c3625;
+}
+:root[data-theme='frutiger-eco'][data-mode='light'] {
+  --accent: #15803d;
+  --on-accent: #ffffff;
+  --accent2: #4d7c0f;
+  --gold: #a16207;
+  --danger: #e11d48;
+  --success: #059669;
+  --pink: #0d9488;
+  --av-bg: #eef8ef;
+  --av-surface: #ffffff;
+  --av-surface-2: #dcf2e0;
+}
+
+/* ---------- Frutiger Metro ---------- */
+:root[data-theme='frutiger-metro'] {
+  --accent: #f97316;
+  --on-accent: #1a1200;
+  --accent2: #0ea5e9;
+  --gold: #facc15;
+  --danger: #ef4444;
+  --success: #22c55e;
+  --pink: #ec4899;
+  --av-font: 'Segoe UI', Arial, Helvetica, sans-serif;
+  --av-bg: #17181c;
+  --av-surface: #23252b;
+  --av-surface-2: #2e3139;
+}
+:root[data-theme='frutiger-metro'][data-mode='light'] {
+  --accent: #c2410c;
+  --on-accent: #ffffff;
+  --accent2: #0284c7;
+  --gold: #a16207;
+  --danger: #dc2626;
+  --success: #059669;
+  --pink: #db2777;
+  --av-bg: #f2f3f5;
+  --av-surface: #ffffff;
+  --av-surface-2: #e4e7ec;
+}
+
+/* ---------- Punk ---------- */
+:root[data-theme='punk'] {
+  --accent: #ff2e88;
+  --on-accent: #0a0a0a;
+  --accent2: #b6ff00;
+  --gold: #ffe600;
+  --danger: #ff004d;
+  --success: #b6ff00;
+  --pink: #ff2e88;
+  --av-font: 'Trebuchet MS', Verdana, sans-serif;
+  --av-bg: #0a0a0a;
+  --av-surface: #161616;
+  --av-surface-2: #222222;
+}
+:root[data-theme='punk'][data-mode='light'] {
+  --accent: #be185d;
+  --on-accent: #ffffff;
+  --accent2: #4d7c0f;
+  --gold: #a16207;
+  --danger: #be123c;
+  --success: #3f6212;
+  --pink: #be185d;
+  --av-bg: #f5f5f5;
+  --av-surface: #ffffff;
+  --av-surface-2: #e9e9e9;
+}
+
 @layer base {
   html {
     scroll-behavior: smooth;
@@ -8,18 +331,119 @@
   body {
     margin: 0;
     min-width: 320px;
-    background-color: #0b0b14;
-    color: #e2e8f0;
-    font-family:
-      Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
-      sans-serif;
+    background-color: var(--av-bg);
+    color: var(--c-white);
+    font-family: var(--av-font);
     -webkit-font-smoothing: antialiased;
+    transition:
+      background-color 0.3s ease,
+      color 0.3s ease;
   }
 
   ::selection {
-    background-color: rgb(139 92 246 / 0.4);
-    color: white;
+    background-color: color-mix(in oklab, var(--accent) 40%, transparent);
+    color: var(--c-white);
   }
+}
+
+/* Toques de personalidad por estilo. Se aplican fuera de @layer para que
+   ganen a las utilidades de Tailwind sin necesidad de !important. */
+:root[data-theme='retro'] body {
+  background-image: repeating-linear-gradient(
+    0deg,
+    transparent 0 2px,
+    color-mix(in oklab, var(--accent) 4%, transparent) 2px 3px
+  );
+}
+:root[data-theme='retro'] h1,
+:root[data-theme='retro'] h2,
+:root[data-theme='retro'] h3 {
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+:root[data-theme='pirata'] body {
+  background-image: radial-gradient(
+    ellipse at 50% 0%,
+    color-mix(in oklab, var(--gold) 12%, transparent),
+    transparent 65%
+  );
+}
+:root[data-theme='pirata'] h1,
+:root[data-theme='pirata'] h2,
+:root[data-theme='pirata'] h3 {
+  letter-spacing: 0.03em;
+}
+
+:root[data-theme='y2k'] body {
+  background-image:
+    radial-gradient(circle at 15% 0%, color-mix(in oklab, var(--accent2) 20%, transparent), transparent 45%),
+    radial-gradient(circle at 90% 10%, color-mix(in oklab, var(--accent) 18%, transparent), transparent 40%);
+}
+:root[data-theme='y2k'] .rounded-xl,
+:root[data-theme='y2k'] .rounded-2xl,
+:root[data-theme='y2k'] .rounded-3xl {
+  border-radius: 1.75rem;
+}
+
+:root[data-theme='frutiger-aero'] body {
+  background-image: linear-gradient(
+    180deg,
+    color-mix(in oklab, var(--accent2) 16%, transparent),
+    transparent 50%
+  );
+}
+
+:root[data-theme='frutiger-eco'] body {
+  background-image: radial-gradient(
+    circle at 10% 20%,
+    color-mix(in oklab, var(--success) 14%, transparent),
+    transparent 50%
+  );
+}
+
+:root[data-theme='frutiger-metro'] body {
+  background-image:
+    linear-gradient(color-mix(in oklab, var(--accent) 5%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in oklab, var(--accent) 5%, transparent) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+:root[data-theme='frutiger-metro'] .rounded-xl,
+:root[data-theme='frutiger-metro'] .rounded-2xl,
+:root[data-theme='frutiger-metro'] .rounded-3xl {
+  border-radius: 0.5rem;
+}
+
+:root[data-theme='punk'] body {
+  background-image: repeating-linear-gradient(
+    135deg,
+    transparent 0 18px,
+    color-mix(in oklab, var(--danger) 5%, transparent) 18px 20px
+  );
+}
+:root[data-theme='punk'] h1,
+:root[data-theme='punk'] h2,
+:root[data-theme='punk'] h3 {
+  font-family: Impact, 'Arial Black', 'Trebuchet MS', sans-serif;
+  letter-spacing: 0.04em;
+}
+:root[data-theme='punk'] .rounded-xl,
+:root[data-theme='punk'] .rounded-2xl,
+:root[data-theme='punk'] .rounded-3xl {
+  border-radius: 0.35rem;
+}
+
+/* El texto que va sobre botones de acento mantiene contraste en cualquier tema. */
+:is(
+  [class*='bg-violet-'],
+  [class*='bg-cyan-'],
+  [class*='bg-rose-500'],
+  [class*='bg-emerald-500'],
+  [class*='bg-pink-500'],
+  [class*='from-violet-'],
+  [class*='from-cyan-']
+)[class*='text-white'] {
+  color: var(--on-accent, #ffffff) !important;
 }
 
 @keyframes gift-pop {

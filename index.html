@@ -10,6 +10,22 @@
       content="ANIMEVERSE — descubre, explora y guarda tus animes favoritos."
     />
     <title>ANIMEVERSE</title>
+    <script>
+      // Aplica el tema guardado antes de que cargue la página para evitar parpadeos.
+      try {
+        var theme = localStorage.getItem('animeverse:theme') || 'animeverse';
+        var mode = localStorage.getItem('animeverse:theme-mode') || 'dark';
+        var dark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        var effective = mode === 'system' ? (dark ? 'dark' : 'light') : mode;
+        var root = document.documentElement;
+        root.dataset.theme = theme;
+        root.dataset.mode = effective;
+        root.dataset.preference = mode;
+        root.style.colorScheme = effective;
+      } catch (error) {
+        // Sin acceso a localStorage: se usa el tema por defecto.
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>

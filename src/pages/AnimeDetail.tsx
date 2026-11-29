@@ -202,7 +202,7 @@ export function AnimeDetail() {
                   onChange={(event) => setText(event.target.value)}
                   rows={4}
                   placeholder="¿Qué te pareció? (opcional, también puedes dejar solo las estrellas)"
-                  className="mt-4 w-full resize-y rounded-xl border border-white/10 bg-[#141423] px-4 py-3 text-white placeholder:text-slate-500 focus:border-violet-400 focus:outline-none"
+                  className="mt-4 w-full resize-y rounded-xl border border-white/10 bg-[var(--av-surface)] px-4 py-3 text-white placeholder:text-slate-500 focus:border-violet-400 focus:outline-none"
                 />
                 <button type="submit" className="mt-4 w-full rounded-xl bg-gradient-to-r from-violet-600 to-cyan-500 px-5 py-3 text-sm font-bold text-white hover:opacity-90">
                   Publicar opinión

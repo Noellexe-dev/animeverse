@@ -38,11 +38,11 @@ export function AuthModal({ onClose, onSuccess }: AuthModalProps) {
   }
 
   const inputClass =
-    'w-full rounded-xl border border-white/10 bg-[#141423] px-4 py-3 text-white placeholder:text-slate-500 focus:border-violet-400 focus:outline-none'
+    'w-full rounded-xl border border-white/10 bg-[var(--av-surface)] px-4 py-3 text-white placeholder:text-slate-500 focus:border-violet-400 focus:outline-none'
 
   return (
     <div className="fixed inset-0 z-[60] grid place-items-center bg-black/80 px-4 backdrop-blur-sm" role="dialog" aria-modal="true">
-      <div className="w-full max-w-md rounded-3xl border border-white/10 bg-[#121220] p-6 shadow-2xl sm:p-8">
+      <div className="w-full max-w-md rounded-3xl border border-white/10 bg-[var(--av-surface-2)] p-6 shadow-2xl sm:p-8">
         <div className="flex items-center justify-between">
           <h2 className="text-2xl font-black text-white">
             {mode === 'login' ? 'Iniciar sesión' : 'Crear cuenta'}

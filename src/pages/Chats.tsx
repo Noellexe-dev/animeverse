@@ -164,7 +164,7 @@ export function Chats() {
                       🎁
                     </button>
                     {showGifts && (
-                      <div className="absolute bottom-14 left-0 z-20 grid w-56 grid-cols-4 gap-1 rounded-2xl border border-amber-300/20 bg-[#1b1b2b] p-2 shadow-2xl shadow-black/60">
+                      <div className="absolute bottom-14 left-0 z-20 grid w-56 grid-cols-4 gap-1 rounded-2xl border border-amber-300/20 bg-[var(--av-surface-2)] p-2 shadow-2xl shadow-black/60">
                         {GIFTS.map((emoji) => (
                           <button
                             key={emoji}

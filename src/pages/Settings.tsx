@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { MoreMenu } from '../components/MoreMenu'
+import { ThemePicker } from '../components/ThemePicker'
 import { useAuth } from '../context/AuthContext'
 
 export function Settings() {
@@ -20,6 +21,16 @@ export function Settings() {
       <p className="mt-3 text-slate-400">Todas las herramientas de tu cuenta en un solo lugar.</p>
 
       {notice && <p className="mt-6 rounded-xl bg-rose-500/15 px-4 py-3 text-sm text-rose-200">{notice}</p>}
+
+      <section className="mt-8 rounded-2xl border border-violet-400/30 bg-white/5 p-5">
+        <h2 className="text-xl font-bold text-white">Personaliza la página</h2>
+        <p className="mt-1 text-sm text-slate-400">
+          Elige un estilo y si lo quieres en blanco, negro o igual que tu dispositivo. Se guarda en este navegador.
+        </p>
+        <div className="mt-5">
+          <ThemePicker />
+        </div>
+      </section>
 
       <div className="mt-8 space-y-4">
         <Link to="/ayuda" className="flex items-center justify-between gap-4 rounded-2xl border border-white/10 bg-white/5 p-5 hover:border-violet-400/40">

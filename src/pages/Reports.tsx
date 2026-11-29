@@ -72,7 +72,7 @@ export function Reports() {
         <form onSubmit={handleSubmit} className="mt-8 rounded-2xl border border-violet-400/20 bg-white/5 p-6">
           <label className="block">
             <span className="mb-2 block text-xs font-semibold uppercase tracking-wider text-slate-400">Tipo de mensaje</span>
-            <select value={kind} onChange={(event) => setKind(event.target.value as Report['kind'])} className="w-full rounded-xl border border-white/10 bg-[#141423] px-4 py-3 text-white focus:border-violet-400 focus:outline-none">
+            <select value={kind} onChange={(event) => setKind(event.target.value as Report['kind'])} className="w-full rounded-xl border border-white/10 bg-[var(--av-surface)] px-4 py-3 text-white focus:border-violet-400 focus:outline-none">
               {kinds.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}
             </select>
           </label>
@@ -83,7 +83,7 @@ export function Reports() {
           )}
           <label className="mt-5 block">
             <span className="mb-2 block text-xs font-semibold uppercase tracking-wider text-slate-400">Tu mensaje</span>
-            <textarea value={message} onChange={(event) => setMessage(event.target.value)} rows={5} required className="w-full resize-y rounded-xl border border-white/10 bg-[#141423] px-4 py-3 text-white placeholder:text-slate-500 focus:border-violet-400 focus:outline-none" placeholder="Cuéntanos qué pasó…" />
+            <textarea value={message} onChange={(event) => setMessage(event.target.value)} rows={5} required className="w-full resize-y rounded-xl border border-white/10 bg-[var(--av-surface)] px-4 py-3 text-white placeholder:text-slate-500 focus:border-violet-400 focus:outline-none" placeholder="Cuéntanos qué pasó…" />
           </label>
           <button type="submit" className="mt-5 rounded-xl bg-gradient-to-r from-violet-600 to-cyan-500 px-6 py-3 text-sm font-bold text-white hover:opacity-90">
             Enviar a la administración

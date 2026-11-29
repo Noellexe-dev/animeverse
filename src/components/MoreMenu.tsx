@@ -40,7 +40,7 @@ export function MoreMenu({ items, label = 'Más opciones' }: MoreMenuProps) {
         ···
       </button>
       {open && (
-        <div className="absolute right-0 z-50 mt-2 w-52 overflow-hidden rounded-xl border border-white/15 bg-[#1b1b2b] py-1 shadow-2xl shadow-black/60">
+        <div className="absolute right-0 z-50 mt-2 w-52 overflow-hidden rounded-xl border border-white/15 bg-[var(--av-surface-2)] py-1 shadow-2xl shadow-black/60">
           {items.map((item) => {
             const className = `block w-full px-4 py-2.5 text-left text-sm transition-colors ${
               item.danger ? 'text-rose-300 hover:bg-rose-500/10' : 'text-slate-200 hover:bg-white/10'

@@ -118,7 +118,7 @@ export function AdminPanel() {
                     <select
                       value={item.role}
                       onChange={(event) => void admin.setRole(item.id, event.target.value as 'user' | 'mod' | 'admin')}
-                      className="rounded-full border border-white/15 bg-[#141423] px-4 py-2 text-xs text-slate-300"
+                      className="rounded-full border border-white/15 bg-[var(--av-surface)] px-4 py-2 text-xs text-slate-300"
                       aria-label={`Rol de ${item.username}`}
                     >
                       <option value="user">Usuario</option>
@@ -150,7 +150,7 @@ export function AdminPanel() {
                   {item.post_text && <p className="mt-2 rounded-xl bg-white/5 px-4 py-3 text-xs text-slate-400">Post: “{item.post_text}”</p>}
                   {item.admin_reply && <p className="mt-3 rounded-xl bg-cyan-500/10 px-4 py-3 text-sm text-cyan-200">Tu respuesta: {item.admin_reply}</p>}
                   <div className="mt-4 flex flex-wrap gap-2">
-                    <input value={reply[item.id] ?? ''} onChange={(event) => setReply((current) => ({ ...current, [item.id]: event.target.value }))} placeholder="Escribe tu respuesta…" className="min-w-[200px] flex-1 rounded-xl border border-white/10 bg-[#141423] px-4 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-violet-400 focus:outline-none" />
+                    <input value={reply[item.id] ?? ''} onChange={(event) => setReply((current) => ({ ...current, [item.id]: event.target.value }))} placeholder="Escribe tu respuesta…" className="min-w-[200px] flex-1 rounded-xl border border-white/10 bg-[var(--av-surface)] px-4 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-violet-400 focus:outline-none" />
                     <button type="button" onClick={() => void admin.replyReport(item.id, reply[item.id] ?? '')} className="rounded-xl bg-violet-600 px-5 py-2.5 text-sm font-bold text-white hover:bg-violet-500">Responder</button>
                     <button type="button" onClick={() => void admin.closeReport(item.id)} className="rounded-xl border border-white/15 px-5 py-2.5 text-sm text-slate-300 hover:bg-white/5">Cerrar</button>
                   </div>

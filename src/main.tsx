@@ -5,6 +5,7 @@ import App from './App'
 import { AuthProvider } from './context/AuthContext'
 import { CatalogProvider } from './context/CatalogContext'
 import { NotificationsProvider } from './context/NotificationsContext'
+import { ThemeProvider } from './context/ThemeContext'
 import './index.css'
 
 const rootElement = document.getElementById('root')
@@ -14,14 +15,16 @@ if (!rootElement) {
 
 createRoot(rootElement).render(
   <StrictMode>
-    <HashRouter>
-      <AuthProvider>
-        <NotificationsProvider>
-          <CatalogProvider>
-            <App />
-          </CatalogProvider>
-        </NotificationsProvider>
-      </AuthProvider>
-    </HashRouter>
+    <ThemeProvider>
+      <HashRouter>
+        <AuthProvider>
+          <NotificationsProvider>
+            <CatalogProvider>
+              <App />
+            </CatalogProvider>
+          </NotificationsProvider>
+        </AuthProvider>
+      </HashRouter>
+    </ThemeProvider>
   </StrictMode>,
 )

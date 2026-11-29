@@ -254,7 +254,7 @@ export function Community() {
           <form
             onSubmit={handleSubmit}
             onClick={(event) => event.stopPropagation()}
-            className="w-full max-w-md rounded-3xl border border-violet-400/30 bg-[#161626] p-5 shadow-2xl shadow-black/70"
+            className="w-full max-w-md rounded-3xl border border-violet-400/30 bg-[var(--av-surface-2)] p-5 shadow-2xl shadow-black/70"
           >
             <div className="flex items-center justify-between">
               <h2 className="text-lg font-bold text-white">Nueva publicación</h2>
@@ -266,7 +266,7 @@ export function Community() {
               onChange={(event) => setText(event.target.value)}
               rows={4}
               placeholder="¿Qué estás viendo? Usa #hashtags…"
-              className="mt-4 w-full resize-y rounded-xl border border-white/10 bg-[#101020] px-4 py-3 text-white placeholder:text-slate-500 focus:border-violet-400 focus:outline-none"
+              className="mt-4 w-full resize-y rounded-xl border border-white/10 bg-[var(--av-surface-2)] px-4 py-3 text-white placeholder:text-slate-500 focus:border-violet-400 focus:outline-none"
             />
             {preview && <img src={preview} alt="Vista previa" className="mt-3 max-h-56 w-full rounded-xl object-cover" />}
             <div className="mt-4 flex flex-wrap items-center gap-3">
