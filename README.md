@@ -1,6 +1,13 @@
-# ANIMEVERSE V5
+# ANIMEVERSE V6
 
-Catálogo real de animes + red social para fans, con fotos de perfil, portadas editables, chats, opiniones con estrellas y panel de administración. React + Vite + TypeScript + Tailwind + Supabase. Publicado en GitHub Pages en `/animeverse/`.
+Catálogo amplio de animes importado desde AniList + red social para fans, con fotos de perfil, portadas editables, chats, opiniones con estrellas y panel de administración. React + Vite + TypeScript + Tailwind + Supabase. Publicado en GitHub Pages en `/animeverse/`.
+
+## Cambios de la V6
+
+- **Catálogo extenso sin escribir anime por anime**: en **Ajustes → Gestionar catálogo → Traer animes desde AniList** puedes buscar por nombre, elegir **Más populares** o **Temporada actual**, marcar hasta 10 y agregarlos de una vez.
+- **Sin repeticiones**: los animes que ya están se marcan como “Ya está en tu catálogo” y se omiten. Lo que editaste a mano nunca se sobrescribe.
+- **Sinopsis en español**: se traducen al guardar y puedes corregirlas después en el panel. El traductor gratuito tiene límite diario; si se acaba, esa sinopsis queda en inglés y puedes intentarlo más tarde. Los géneros se guardan en español (Acción, Drama, Fantasía, Romance…).
+- **Sin claves ni tokens**: AniList es público. Solo se guarda el resultado en tu Supabase para que no dependas de la página externa.
 
 ## Cambios de la V5
 
@@ -35,18 +42,19 @@ Catálogo real de animes + red social para fans, con fotos de perfil, portadas e
 - **Visitantes**: solo pueden ver **Explorar** y **Comunidad** (detalle de anime, opiniones, puntuaciones y publicaciones incluidos).
 - **Favoritos locales eliminados**: se acabaron los corazones guardados solo en el navegador. La lista **Favorito / Viendo / Visto** de cada cuenta sigue igual.
 
-Se mantienen: bienvenida, entrada como visitante, catálogo de 43 animes, opiniones con estrellas, comunidad con hashtags/me gusta únicos/comentarios, chats con mensajes de 7 días y panel de administración.
+Se mantienen: bienvenida, entrada como visitante, catálogo inicial de 43 animes (ampliable desde AniList), opiniones con estrellas, comunidad con hashtags/me gusta únicos/comentarios, chats con mensajes de 7 días y panel de administración.
 
 ## Instalación en Supabase (solo una vez)
 
 1. Abre tu proyecto en **https://supabase.com**.
 2. **SQL Editor → New query** → pega `SUPABASE-SETUP-V2.sql` → **Run** → **Success** (si ya lo corriste, omítelo).
 3. **SQL Editor → New query** → pega `SUPABASE-ADMIN-V3.sql` → **Run** → **Success**.
-4. **SQL Editor → New query** → pega `SUPABASE-CATALOG-V5.sql` → **Run** → **Success**. (Si V2 o V3 ya dieron Success, no los repitas.)
-5. Abre directamente **https://supabase.com/dashboard/project/ewvqsovfnokdsatadaud/auth/providers**.
-6. Clic en **Email** → apaga **Confirm email** → **Save**. Esto evita el error `email rate limit exceeded`.
-7. En **Authentication → Settings**, deja activado **Allow new users to sign up**.
-8. Para ser administradora: entra a la web con tu cuenta y en `#/panel` pulsa **Reclamar administración**. Si ya existe una admin, en **Table Editor → profiles → tu fila → `role` = `admin`** (visual, sin código).
+4. **SQL Editor → New query** → pega `SUPABASE-CATALOG-V5.sql` → **Run** → **Success**.
+5. **SQL Editor → New query** → pega `SUPABASE-CATALOG-V6.sql` → **Run** → **Success**. (Si V2, V3 o V5 ya dieron Success, no los repitas.)
+6. Abre directamente **https://supabase.com/dashboard/project/ewvqsovfnokdsatadaud/auth/providers**.
+7. Clic en **Email** → apaga **Confirm email** → **Save**. Esto evita el error `email rate limit exceeded`.
+8. En **Authentication → Settings**, deja activado **Allow new users to sign up**.
+9. Para ser administradora: entra a la web con tu cuenta y en `#/panel` pulsa **Reclamar administración**. Si ya existe una admin, en **Table Editor → profiles → tu fila → `role` = `admin`** (visual, sin código).
 
 > La Project URL y la publishable key ya están escritas en `src/lib/supabase.ts`. No hay secretos nuevos.
 
@@ -58,10 +66,10 @@ Opcional: si quieres arreglar también la base de datos, ejecuta `SUPABASE-FIX-V
 
 ## Subir a GitHub
 
-1. Abre la carpeta `ANIMEVERSE-V4-LISTO` (al mismo nivel que esta). Ya trae el nuevo `SUPABASE-CATALOG-V5.sql`.
+1. Abre la carpeta `ANIMEVERSE-V4-LISTO` (al mismo nivel que esta). Ya trae `SUPABASE-CATALOG-V5.sql` y `SUPABASE-CATALOG-V6.sql`.
 2. GitHub → tu repo `Noellexe-dev/animeverse` → **Add file → Upload files**.
 3. Arrastra **todo el contenido** de esa carpeta.
-4. Mensaje: `ANIMEVERSE V5: avisos al abrir, foto de perfil y catálogo editable`.
+4. Mensaje: `ANIMEVERSE V6: importar animes desde AniList sin repetirlos`.
 5. **Commit changes**.
 6. Si todavía están en el repo, **Delete file** (en la web de GitHub) en estos 3 archivos que ya no se usan:
    - `src/pages/Favorites.tsx`

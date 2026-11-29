@@ -23,6 +23,9 @@ export interface Anime {
   creator?: string | null
   image: string
   status: AnimeStatus
+  anilist_id?: number | null
+  source?: string | null
+  manually_edited?: boolean
 }
 
 export interface Profile {

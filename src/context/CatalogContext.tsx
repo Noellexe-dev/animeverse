@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react'
 import { animes as seedAnimes } from '../data/anime'
+import { normalizeTitle, translateSynopsis, type AnilistCandidate } from '../lib/anilist'
 import { supabase } from '../lib/supabase'
 import type { Anime, AnimeStatus } from '../types'
 
@@ -12,6 +13,7 @@ interface CatalogContextValue {
   saveAnime: (input: AnimeInput, imageFile?: File | null) => Promise<string | null>
   deleteAnime: (id: string) => Promise<string | null>
   importSeed: () => Promise<string | null>
+  importAnilistAnimes: (items: AnilistCandidate[]) => Promise<{ added: number; skipped: number; error?: string }>
   reload: () => Promise<void>
 }
 
@@ -48,6 +50,9 @@ function fromRow(row: AnimeRow): Anime {
     creator: row.creator ? String(row.creator) : null,
     image: String(row.image ?? row.image_url ?? ''),
     status: mapStatus(row.status as AnimeStatus),
+    anilist_id: row.anilist_id ? Number(row.anilist_id) : null,
+    source: row.source ? String(row.source) : null,
+    manually_edited: Boolean(row.manually_edited),
   }
 }
 
@@ -67,12 +72,20 @@ function toRow(anime: Anime): AnimeRow {
     creator: anime.creator ?? null,
     image: anime.image,
     status: anime.status,
+    anilist_id: anime.anilist_id ?? null,
+    source: anime.source ?? null,
+    manually_edited: Boolean(anime.manually_edited),
     updated_at: new Date().toISOString(),
   }
 }
 
 function seedRows(): AnimeRow[] {
-  return seedAnimes.map((anime) => toRow({ ...anime, status: mapStatus(anime.status) }))
+  return seedAnimes.map((anime) => toRow({
+    ...anime,
+    status: mapStatus(anime.status),
+    source: 'seed',
+    manually_edited: false,
+  }))
 }
 
 function slugify(value: string): string {
@@ -159,6 +172,20 @@ export function CatalogProvider({ children }: { children: ReactNode }) {
     }
     if (!image) return 'Agrega una imagen o sube una portada.'
 
+    let anilistId = input.anilist_id ?? null
+    let source = input.source ?? null
+    if (input.id) {
+      const { data: previous } = await supabase
+        .from('animes')
+        .select('anilist_id,source')
+        .eq('id', input.id)
+        .maybeSingle()
+      if (previous) {
+        anilistId = anilistId ?? (previous.anilist_id ? Number(previous.anilist_id) : null)
+        source = source ?? (previous.source ? String(previous.source) : null)
+      }
+    }
+
     const { error } = await supabase.from('animes').upsert(
       toRow({
         ...input,
@@ -167,6 +194,9 @@ export function CatalogProvider({ children }: { children: ReactNode }) {
         genres: input.genres,
         image,
         status: mapStatus(input.status),
+        anilist_id: anilistId,
+        source: source ?? 'manual',
+        manually_edited: true,
       }),
       { onConflict: 'id' },
     )
@@ -187,8 +217,90 @@ export function CatalogProvider({ children }: { children: ReactNode }) {
     return null
   }, [isRemote, importSeed, reload])
 
+  const importAnilistAnimes = useCallback(async (items: AnilistCandidate[]): Promise<{ added: number; skipped: number; error?: string }> => {
+    if (!supabase) {
+      return { added: 0, skipped: items.length, error: 'La conexión con Supabase no está disponible.' }
+    }
+    if (!isRemote) {
+      const seedError = await importSeed()
+      if (seedError) return { added: 0, skipped: items.length, error: seedError }
+    }
+
+    const { data: existingRows, error: readError } = await supabase
+      .from('animes')
+      .select('id,title,japanese_title,romaji,english_title,anilist_id')
+
+    if (readError) return { added: 0, skipped: items.length, error: readError.message }
+
+    const usedIds = new Set<string>()
+    const usedTitles = new Set<string>()
+
+    for (const row of existingRows ?? []) {
+      const id = String(row.id ?? '')
+      if (id) usedIds.add(id)
+      if (row.anilist_id) usedIds.add(`anilist:${Number(row.anilist_id)}`)
+      for (const name of [row.title, row.japanese_title, row.romaji, row.english_title]) {
+        const key = normalizeTitle(String(name ?? ''))
+        if (key) usedTitles.add(key)
+      }
+    }
+
+    const rows: AnimeRow[] = []
+    let skipped = 0
+
+    for (const item of items) {
+      const id = `anilist-${item.sourceId}`
+      const titleKey = normalizeTitle(item.title)
+      const isDuplicate =
+        usedIds.has(id) ||
+        usedIds.has(`anilist:${item.sourceId}`) ||
+        usedTitles.has(titleKey)
+
+      if (isDuplicate) {
+        skipped += 1
+        continue
+      }
+
+      usedIds.add(id)
+      usedIds.add(`anilist:${item.sourceId}`)
+      for (const name of [item.title, item.japaneseTitle, item.romaji, item.englishTitle]) {
+        const key = normalizeTitle(name)
+        if (key) usedTitles.add(key)
+      }
+
+      const synopsis = item.synopsis ? await translateSynopsis(item.synopsis) : ''
+      rows.push(toRow({
+        id,
+        title: item.title,
+        japaneseTitle: item.japaneseTitle ?? '',
+        romaji: item.romaji,
+        englishTitle: item.englishTitle,
+        synopsis,
+        genres: item.genres,
+        year: item.year,
+        episodes: item.episodes,
+        rating: item.rating,
+        studio: item.studio,
+        creator: item.creator,
+        image: item.image,
+        status: item.status,
+        anilist_id: item.sourceId,
+        source: 'anilist',
+        manually_edited: false,
+      }))
+    }
+
+    if (rows.length > 0) {
+      const { error } = await supabase.from('animes').upsert(rows, { onConflict: 'id' })
+      if (error) return { added: 0, skipped: items.length, error: error.message }
+      await reload()
+    }
+
+    return { added: rows.length, skipped }
+  }, [isRemote, importSeed, reload])
+
   return (
-    <CatalogContext.Provider value={{ animes, loading, isRemote, saveAnime, deleteAnime, importSeed, reload }}>
+    <CatalogContext.Provider value={{ animes, loading, isRemote, saveAnime, deleteAnime, importSeed, importAnilistAnimes, reload }}>
       {children}
     </CatalogContext.Provider>
   )
