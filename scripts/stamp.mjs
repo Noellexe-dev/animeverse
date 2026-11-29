@@ -1,6 +1,5 @@
-// Se ejecuta al final de `npm run build`. Marca cada publicación con el mismo
-// número que lleva la web dentro del APK, para que la app sepa cuándo hay una
-// versión nueva y pueda avisar.
+// Se ejecuta al final de `npm run build`. Marca cada publicación con un número
+// único para que la web/PWA sepa cuándo hay una versión nueva y pueda avisar.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 
@@ -8,12 +7,18 @@ const root = process.cwd()
 const dist = resolve(root, 'dist')
 const { version, label } = JSON.parse(readFileSync(resolve(root, 'build-id.json'), 'utf8'))
 
-const apkUrl = 'https://github.com/Noellexe-dev/animeverse/releases/latest/download/animeverse.apk'
+// Novedades que se muestran en la campana y en la barra de actualización.
+const notes = [
+  'Los temas ahora están solo en Ajustes.',
+  'Responde mensajes tocando el mensaje y crea calcomanías cuadradas.',
+  'Toca un #hashtag para ir al anime o ver más publicaciones.',
+  'Tu perfil puede llevar portada y redes sociales.',
+]
 
 mkdirSync(dist, { recursive: true })
 writeFileSync(
   resolve(dist, 'version.json'),
-  JSON.stringify({ version, label, apkUrl }),
+  JSON.stringify({ version, label, notes }),
 )
 
 const template = readFileSync(resolve(root, 'public/sw.js'), 'utf8')

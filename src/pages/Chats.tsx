@@ -1,8 +1,9 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent, type MouseEvent, type PointerEvent } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { useChats } from '../hooks/useChats'
 import { useIntroVisible } from '../hooks/useIntroVisible'
+import type { Message } from '../types'
 import { timeAgo } from '../utils/format'
 
 const GIFTS = ['🌸', '🍜', '⭐', '🎀', '🍡', '🐱', '💫', '🍰']
@@ -11,15 +12,35 @@ function giftFrom(text: string) {
   return text.startsWith('🎁 ') ? text.slice(2) : null
 }
 
+async function downloadSticker(url: string) {
+  try {
+    const response = await fetch(url)
+    const blob = await response.blob()
+    const objectUrl = URL.createObjectURL(blob)
+    const link = document.createElement('a')
+    link.href = objectUrl
+    link.download = `calcomania-${Date.now()}.png`
+    document.body.appendChild(link)
+    link.click()
+    link.remove()
+    URL.revokeObjectURL(objectUrl)
+  } catch {
+    window.open(url, '_blank', 'noopener')
+  }
+}
+
 export function Chats() {
   const { user } = useAuth()
   const showIntro = useIntroVisible()
   const [searchParams, setSearchParams] = useSearchParams()
-  const { contacts, messages, loading, activeId, setActiveId, sendMessage } = useChats()
+  const { contacts, messages, loading, activeId, setActiveId, sendMessage, sendSticker } = useChats()
   const [text, setText] = useState('')
   const [notice, setNotice] = useState<string | null>(null)
   const [showGifts, setShowGifts] = useState(false)
+  const [showStickers, setShowStickers] = useState(false)
+  const [replyTo, setReplyTo] = useState<Message | null>(null)
   const scrollRef = useRef<HTMLDivElement>(null)
+  const longPressTimer = useRef<number | null>(null)
   const selected = contacts.find((contact) => contact.id === activeId) ?? null
 
   useEffect(() => {
@@ -32,21 +53,63 @@ export function Chats() {
     if (node) node.scrollTop = node.scrollHeight
   }, [messages.length, activeId])
 
+  useEffect(() => () => {
+    if (longPressTimer.current) window.clearTimeout(longPressTimer.current)
+  }, [])
+
+  function startPress(message: Message, event: PointerEvent<HTMLDivElement>) {
+    if (event.pointerType === 'touch') {
+      if (longPressTimer.current) window.clearTimeout(longPressTimer.current)
+      longPressTimer.current = window.setTimeout(() => setReplyTo(message), 500)
+    } else if (event.button === 0) {
+      setReplyTo(message)
+    }
+  }
+
+  function endPress() {
+    if (longPressTimer.current) {
+      window.clearTimeout(longPressTimer.current)
+      longPressTimer.current = null
+    }
+  }
+
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (!activeId || !text.trim()) return
-    void sendMessage(activeId, text).then((message) => {
+    const replyId = replyTo?.id ?? null
+    void sendMessage(activeId, text, { replyTo: replyId }).then((message) => {
       if (message) setNotice(message)
-      else setText('')
+      else {
+        setText('')
+        setReplyTo(null)
+      }
     })
   }
 
   function sendGift(emoji: string) {
     if (!activeId) return
+    const replyId = replyTo?.id ?? null
     setShowGifts(false)
-    void sendMessage(activeId, `🎁 ${emoji}`).then((message) => {
+    void sendMessage(activeId, `🎁 ${emoji}`, { kind: 'gift', replyTo: replyId }).then((message) => {
       if (message) setNotice(message)
+      else setReplyTo(null)
     })
+  }
+
+  function handleSticker(file: File) {
+    if (!activeId) return
+    const replyId = replyTo?.id ?? null
+    setShowStickers(false)
+    void sendSticker(activeId, file, replyId).then((message) => {
+      if (message) setNotice(message)
+      else setReplyTo(null)
+    })
+  }
+
+  function replyLabel(message: Message): string {
+    return message.sender_id === user?.id
+      ? 'Tú'
+      : selected?.display_name ?? selected?.username ?? 'Fan'
   }
 
   if (!user) {
@@ -66,7 +129,7 @@ export function Chats() {
             <p className="text-xs font-bold uppercase tracking-[0.3em] text-cyan-300">Mensajes</p>
             <h1 className="mt-1 text-2xl font-black text-white sm:text-3xl">Chats</h1>
             <p className="mt-1 text-xs text-slate-400 sm:text-sm">
-              Los mensajes se borran automáticamente después de 7 días, pero tus amigos se quedan aquí.
+              Los mensajes y las calcomanías se borran solos después de 7 días.
             </p>
           </header>
         ) : (
@@ -84,7 +147,7 @@ export function Chats() {
                 <button
                   key={contact.id}
                   type="button"
-                  onClick={() => { setActiveId(contact.id); setSearchParams({ con: contact.id }); setNotice(null) }}
+                  onClick={() => { setActiveId(contact.id); setSearchParams({ con: contact.id }); setNotice(null); setReplyTo(null) }}
                   className={`flex w-auto shrink-0 items-center gap-2 rounded-xl px-3 py-2 text-left transition-colors md:w-full md:gap-3 md:py-2.5 ${activeId === contact.id ? 'bg-violet-600/30' : 'hover:bg-white/5'}`}
                 >
                   {contact.avatar_url ? (
@@ -129,22 +192,68 @@ export function Chats() {
                   {messages.map((message) => {
                     const mine = message.sender_id === user.id
                     const gift = giftFrom(message.text)
-                    return (
-                      <div key={message.id} className={`flex ${mine ? 'justify-end' : 'justify-start'}`}>
-                        {gift ? (
-                          <div className="gift-pop flex items-center gap-3 rounded-2xl border border-amber-300/30 bg-gradient-to-r from-amber-500/20 to-pink-500/20 px-4 py-3">
+                    const quoted = message.reply_to ? messages.find((item) => item.id === message.reply_to) : null
+                    const pressProps = {
+                      onPointerDown: (event: PointerEvent<HTMLDivElement>) => startPress(message, event),
+                      onPointerUp: endPress,
+                      onPointerLeave: endPress,
+                      onPointerCancel: endPress,
+                      onContextMenu: (event: MouseEvent<HTMLDivElement>) => { event.preventDefault(); setReplyTo(message) },
+                      className: 'select-none',
+                    }
+                    const quote = quoted && (
+                      <div className="mb-1.5 rounded-lg border-l-2 border-violet-300/70 bg-black/25 px-2 py-1 text-[11px] opacity-90">
+                        <span className="font-bold">{replyLabel(quoted)}</span>
+                        <span className="block truncate">{quoted.kind === 'sticker' ? 'Calcomanía' : quoted.text}</span>
+                      </div>
+                    )
+
+                    if (message.kind === 'sticker' && message.sticker_url) {
+                      return (
+                        <div key={message.id} className={`flex ${mine ? 'justify-end' : 'justify-start'}`}>
+                          <div {...pressProps} className={`${pressProps.className} max-w-[80%] rounded-2xl bg-white/10 p-2`}>
+                            {quote}
+                            <div className="relative">
+                              <img src={message.sticker_url} alt="Calcomanía" className="h-32 w-32 rounded-xl object-cover sm:h-36 sm:w-36" />
+                              <button
+                                type="button"
+                                onPointerDown={(event) => event.stopPropagation()}
+                                onClick={() => void downloadSticker(message.sticker_url!)}
+                                title="Guardar calcomanía"
+                                aria-label="Guardar calcomanía"
+                                className="absolute bottom-1 right-1 grid h-8 w-8 place-items-center rounded-full bg-black/70 text-sm text-white hover:bg-black/90"
+                              >
+                                ⬇
+                              </button>
+                            </div>
+                            <p className="mt-1 text-right text-[10px] text-slate-300/70">{timeAgo(message.created_at)}</p>
+                          </div>
+                        </div>
+                      )
+                    }
+
+                    if (gift) {
+                      return (
+                        <div key={message.id} className={`flex ${mine ? 'justify-end' : 'justify-start'}`}>
+                          <div {...pressProps} className={`${pressProps.className} gift-pop flex items-center gap-3 rounded-2xl border border-amber-300/30 bg-gradient-to-r from-amber-500/20 to-pink-500/20 px-4 py-3`}>
+                            {quote}
                             <span className="text-4xl">{gift}</span>
                             <span>
                               <span className="block text-sm font-bold text-amber-100">¡Regalo enviado!</span>
                               <span className="text-[10px] text-amber-200/60">{timeAgo(message.created_at)}</span>
                             </span>
                           </div>
-                        ) : (
-                          <div className={`max-w-[80%] rounded-2xl px-4 py-2.5 ${mine ? 'bg-violet-600 text-white' : 'bg-white/10 text-slate-200'}`}>
-                            <p className="whitespace-pre-wrap break-words text-sm">{message.text}</p>
-                            <p className="mt-1 text-right text-[10px] opacity-60">{timeAgo(message.created_at)}</p>
-                          </div>
-                        )}
+                        </div>
+                      )
+                    }
+
+                    return (
+                      <div key={message.id} className={`flex ${mine ? 'justify-end' : 'justify-start'}`}>
+                        <div {...pressProps} className={`${pressProps.className} max-w-[80%] rounded-2xl px-4 py-2.5 ${mine ? 'bg-violet-600 text-white' : 'bg-white/10 text-slate-200'}`}>
+                          {quote}
+                          <p className="whitespace-pre-wrap break-words text-sm">{message.text}</p>
+                          <p className="mt-1 text-right text-[10px] opacity-60">{timeAgo(message.created_at)}</p>
+                        </div>
                       </div>
                     )
                   })}
@@ -152,11 +261,21 @@ export function Chats() {
 
                 {notice && <p className="shrink-0 px-4 pb-2 text-sm text-rose-300">{notice}</p>}
 
+                {replyTo && (
+                  <div className="flex shrink-0 items-center gap-2 border-t border-white/10 px-4 py-2 text-xs text-slate-300">
+                    <span aria-hidden="true">↩️</span>
+                    <span className="min-w-0 flex-1 truncate">
+                      Respondiendo a <strong className="text-violet-200">{replyLabel(replyTo)}</strong>: {replyTo.kind === 'sticker' ? 'Calcomanía' : replyTo.text}
+                    </span>
+                    <button type="button" onClick={() => setReplyTo(null)} className="shrink-0 rounded-full px-2 py-1 text-slate-400 hover:bg-white/10 hover:text-white" aria-label="Cancelar respuesta">✕</button>
+                  </div>
+                )}
+
                 <form onSubmit={handleSubmit} className="safe-bottom flex shrink-0 items-end gap-2 border-t border-white/10 p-3 sm:p-4">
                   <div className="relative">
                     <button
                       type="button"
-                      onClick={() => setShowGifts((value) => !value)}
+                      onClick={() => { setShowGifts((value) => !value); setShowStickers(false) }}
                       aria-label="Enviar regalo"
                       title="Enviar regalo"
                       className="grid h-12 w-12 place-items-center rounded-xl border border-white/10 text-2xl hover:bg-white/5"
@@ -179,6 +298,40 @@ export function Chats() {
                       </div>
                     )}
                   </div>
+
+                  <div className="relative">
+                    <button
+                      type="button"
+                      onClick={() => { setShowStickers((value) => !value); setShowGifts(false) }}
+                      aria-label="Crear calcomanía"
+                      title="Crear calcomanía"
+                      className="grid h-12 w-12 place-items-center rounded-xl border border-white/10 text-2xl hover:bg-white/5"
+                    >
+                      🖼️
+                    </button>
+                    {showStickers && (
+                      <div className="absolute bottom-14 left-0 z-20 w-56 rounded-2xl border border-cyan-400/20 bg-[var(--av-surface-2)] p-3 shadow-2xl shadow-black/60">
+                        <p className="text-xs font-bold text-white">Crear calcomanía</p>
+                        <p className="mt-1 text-[11px] leading-snug text-slate-400">
+                          Elige una imagen y la recortamos a cuadrado. Dura 7 días en el chat y se puede guardar.
+                        </p>
+                        <label className="mt-3 block cursor-pointer rounded-xl bg-violet-600 px-3 py-2 text-center text-xs font-bold text-white hover:bg-violet-500">
+                          Elegir imagen
+                          <input
+                            type="file"
+                            accept="image/*"
+                            className="hidden"
+                            onChange={(event) => {
+                              const file = event.target.files?.[0] ?? null
+                              event.target.value = ''
+                              if (file) handleSticker(file)
+                            }}
+                          />
+                        </label>
+                      </div>
+                    )}
+                  </div>
+
                   <input
                     value={text}
                     onChange={(event) => setText(event.target.value)}

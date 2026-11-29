@@ -24,7 +24,7 @@ export function Community() {
   const { user } = useAuth()
   const { animes } = useCatalog()
   const showIntro = useIntroVisible()
-  const [searchParams] = useSearchParams()
+  const [searchParams, setSearchParams] = useSearchParams()
   const highlightedPost = searchParams.get('post')
   const [tab, setTab] = useState<Tab>('general')
   const [search, setSearch] = useState('')
@@ -40,6 +40,14 @@ export function Community() {
   const [composerOpen, setComposerOpen] = useState(false)
 
   const hashtags = useMemo(() => parseHashtags(posts.map((post) => post.text).join(' ')), [posts])
+
+  useEffect(() => {
+    const tagFromUrl = searchParams.get('tag')
+    if (tagFromUrl) {
+      setTag(tagFromUrl.toLowerCase())
+      setTab('general')
+    }
+  }, [searchParams])
 
   const searchTerm = search.trim().toLowerCase().replace(/^#/, '')
   const matches = (...values: Array<string | null | undefined>) =>
@@ -161,8 +169,22 @@ export function Community() {
         <button type="button" onClick={() => { setTab('siguiendo'); setTag(null) }} className={`shrink-0 rounded-full px-4 py-2 text-sm font-bold ${tab === 'siguiendo' ? 'bg-violet-600 text-white' : 'border border-white/10 text-slate-300'}`}>
           Siguiendo
         </button>
-        {hashtags.slice(0, 5).map((item) => (
-          <button key={item} type="button" onClick={() => setTag(tag === item ? null : item)} className={`shrink-0 rounded-full px-4 py-2 text-sm font-bold ${tag === item ? 'bg-cyan-600 text-white' : 'border border-white/10 text-cyan-300'}`}>
+        {Array.from(new Set([...hashtags.slice(0, 5), ...(tag ? [tag] : [])])).map((item) => (
+          <button
+            key={item}
+            type="button"
+            onClick={() => {
+              const next = tag === item ? null : item
+              setTag(next)
+              setSearchParams((previous) => {
+                const params = new URLSearchParams(previous)
+                if (next) params.set('tag', next)
+                else params.delete('tag')
+                return params
+              })
+            }}
+            className={`shrink-0 rounded-full px-4 py-2 text-sm font-bold ${tag === item ? 'bg-cyan-600 text-white' : 'border border-white/10 text-cyan-300'}`}
+          >
             {item}
           </button>
         ))}

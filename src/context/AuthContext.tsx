@@ -14,9 +14,11 @@ interface AuthContextValue {
   signUp: (email: string, password: string, username: string) => Promise<string | null>
   signOut: () => Promise<void>
   deleteAccount: () => Promise<void>
-  updateProfile: (patch: Partial<Pick<Profile, 'display_name' | 'bio' | 'is_public' | 'avatar_url'>>) => Promise<string | null>
+  updateProfile: (patch: Partial<Pick<Profile, 'display_name' | 'bio' | 'is_public' | 'avatar_url' | 'banner_url' | 'social_links'>>) => Promise<string | null>
   updateAvatar: (file: File) => Promise<string | null>
   removeAvatar: () => Promise<string | null>
+  updateBanner: (file: File) => Promise<string | null>
+  removeBanner: () => Promise<string | null>
   refreshProfile: () => Promise<void>
   claimAdmin: () => Promise<string>
 }
@@ -125,7 +127,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return (data as string) ?? 'Listo.'
   }, [refreshProfile])
 
-  const updateProfile = useCallback(async (patch: Partial<Pick<Profile, 'display_name' | 'bio' | 'is_public' | 'avatar_url'>>) => {
+  const updateProfile = useCallback(async (patch: Partial<Pick<Profile, 'display_name' | 'bio' | 'is_public' | 'avatar_url' | 'banner_url' | 'social_links'>>) => {
     if (!supabase || !session?.user) return 'Debes iniciar sesión.'
     const { error } = await supabase.from('profiles').update(patch).eq('id', session.user.id)
     if (error) return error.message
@@ -150,6 +152,23 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return updateProfile({ avatar_url: null })
   }, [updateProfile])
 
+  const updateBanner = useCallback(async (file: File): Promise<string | null> => {
+    if (!supabase || !session?.user) return 'Debes iniciar sesión.'
+    const extension = file.name.split('.').pop()?.toLowerCase() || 'jpg'
+    const path = `banners/${session.user.id}/${Date.now()}.${extension}`
+    const { error: uploadError } = await supabase.storage.from('post-images').upload(path, file, {
+      contentType: file.type,
+      upsert: true,
+    })
+    if (uploadError) return `No se pudo subir la portada: ${uploadError.message}`
+    const url = supabase.storage.from('post-images').getPublicUrl(path).data.publicUrl
+    return updateProfile({ banner_url: url })
+  }, [session, updateProfile])
+
+  const removeBanner = useCallback(async (): Promise<string | null> => {
+    return updateProfile({ banner_url: null })
+  }, [updateProfile])
+
   return (
     <AuthContext.Provider
       value={{
@@ -166,6 +185,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         updateProfile,
         updateAvatar,
         removeAvatar,
+        updateBanner,
+        removeBanner,
         refreshProfile,
         claimAdmin,
       }}

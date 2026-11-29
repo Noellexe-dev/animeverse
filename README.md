@@ -1,19 +1,22 @@
-# ANIMEVERSE V7
+# ANIMEVERSE V8
 
 Catálogo amplio de animes importado desde AniList + red social para fans, con fotos de perfil, portadas editables, chats, opiniones con estrellas, panel de administración y 8 estilos visuales. React + Vite + TypeScript + Tailwind + Supabase. Publicado en GitHub Pages en `/animeverse/`.
 
-## Cambios de la V7
+## Cambios de la V8
 
-- **8 estilos para toda la página**: ANIMEVERSE, Retro, Pirata, Y2K, Frutiger Aero, Frutiger Eco, Frutiger Metro y Punk. Cambian colores, fuentes, esquinas y fondos de toda la app.
-- **Cada estilo en 3 modos**: **Blanco**, **Negro** o **Sistema** (sigue el ajuste de tu dispositivo).
-- **Dónde cambiarlo**: botón 🎨 en la barra superior (disponible también para visitantes) o en **⚙ Ajustes → Personaliza la página**.
-- **Preferencia por navegador**: se guarda sola en este dispositivo. No pide cuenta, no necesita SQL nuevo y no muestra contadores.
-- **App Android real (APK)**: en **Ajustes → Instalar ANIMEVERSE** y en la bienvenida hay un botón **Descargar app Android (APK)**. Enlace fijo: `https://github.com/Noellexe-dev/animeverse/releases/latest/download/animeverse.apk`. La primera vez Android pide permitir *instalar apps desconocidas*; después ya no.
-- **Actualizaciones de la app**: cada subida a GitHub genera una versión nueva. Al abrir el APK aparece un aviso 🆕 en la campana 🔔 y una barra arriba: **Descargar**. Se abre el enlace del APK y se instala encima; tus datos se conservan porque la firma es siempre la misma.
-- **También funciona como web/PWA**: si no quieres el APK, puedes instalar la web desde el menú del navegador → *Añadir a pantalla de inicio*. En ese caso el aviso dice **Actualizar** y aplica la versión nueva directamente.
-- **Enlaces copiables**: en Ajustes puedes copiar el enlace de la web y el enlace del APK para enviarlos por WhatsApp o abrirlos en otro teléfono.
-- **Sin tienda y sin claves personales**: no vas a Google Play y no se piden contraseñas ni tokens. Las actualizaciones se comprueban contra la web publicada, no usan notificaciones push del sistema.
-- **Cómoda en el celular**: cabecera compacta, botones fáciles de tocar, pestañas que se deslizan, tarjetas más pequeñas, chats con lista de amigos horizontal y sin saltos raros al escribir. Respeta la zona segura del iPhone.
+- **Solo web/PWA**: ya no hay APK ni proyecto Android. Para tenerla en el teléfono: menú del navegador → **Añadir a pantalla de inicio**. En **Ajustes → Poner ANIMEVERSE en tu pantalla** están los pasos y el enlace copiable.
+- **Avisos de versión nueva (se conservan)**: cada subida genera una versión. Aparece 🆕 en la campana 🔔 y una barra arriba con **Actualizar**. Al tocarlo se aplica la versión nueva; no son notificaciones push del sistema.
+- **Temas solo en Ajustes**: el botón 🎨 se quitó de la barra superior. En **⚙ Ajustes → Personaliza la página** siguen los 8 estilos × Blanco/Negro/Sistema.
+- **Mensajes**: clic izquierdo (o mantener presionado en el celular) sobre un mensaje permite **responder a ese mensaje en concreto**. También hay calcomanías cuadradas: se crean desde una imagen, quien las recibe puede guardarlas con ⬇ y desaparecen a los 7 días con el resto de mensajes.
+- **Hashtags**: al tocar un hashtag en una publicación se muestran dos opciones: **Ir al anime** (si hay uno relacionado) o **Ver publicaciones** del mismo tema.
+- **Perfil**: ahora puedes poner y quitar **portada** y **redes sociales** (opcional). La lista de animes en el celular se ve en tarjetas verticales solo con la portada y el estado ♥ Favorito / ▶ Viendo / ✓ Visto, sin nombres largos que se salgan del borde.
+- **SQL nuevo**: ejecuta **`SUPABASE-V8.sql`** una sola vez en Supabase → SQL Editor. Es seguro repetirlo. No borra nada.
+- **Sin claves personales**: no se piden contraseñas ni tokens. Todo sigue funcionando igual en la web.
+
+## Cambios de la V7 (ya incluidos)
+
+- 8 estilos: ANIMEVERSE, Retro, Pirata, Y2K, Frutiger Aero, Frutiger Eco, Frutiger Metro y Punk. Cada uno en Blanco, Negro o Sistema; se guarda en este navegador.
+- PWA e interfaz cómoda en celular: cabecera compacta, botones grandes, pestañas deslizables, chats adaptados y campos de 16 px para evitar zoom en iOS.
 
 ## Cambios de la V6
 
@@ -79,19 +82,20 @@ Opcional: si quieres arreglar también la base de datos, ejecuta `SUPABASE-FIX-V
 
 ## Subir a GitHub
 
-1. Abre la carpeta `ANIMEVERSE-V4-LISTO` (al mismo nivel que esta). Ya trae los SQL de la V2 a la V6.
-2. GitHub → tu repo `Noellexe-dev/animeverse` → **Add file → Upload files**.
-3. Arrastra **todo el contenido** de esa carpeta. Incluye las carpetas nuevas **`scripts`**, **`public`** y la carpeta oculta **`.github`** (tiene el workflow que genera el APK). **No hay carpeta `android` que subir**: GitHub Actions la crea sola. Si te pesa subir todo junto, hazlo en varios lotes: primero los archivos sueltos de la raíz, luego `src/`, luego `public/` y `scripts/`, y al final `.github/`. Cada lote se sube con **Add file → Upload files**.
-4. Mensaje: `ANIMEVERSE V7: app Android APK con actualizaciones`.
-5. **Commit changes**.
-6. Si todavía están en el repo, **Delete file** (en la web de GitHub) en estos 3 archivos que ya no se usan:
-   - `src/pages/Favorites.tsx`
-   - `src/context/FavoritesContext.tsx`
-   - `src/hooks/useFavorites.ts`
-   (Entra a `https://github.com/Noellexe-dev/animeverse/blob/main/src/pages/Favorites.tsx` y pulsa el icono de basura; repite para los otros dos. Si ya los borraste, salta este paso.)
-7. **Actions** → espera los ✔ de **Deploy ANIMEVERSE a GitHub Pages** y **APK Android de ANIMEVERSE**. Si el de Android sale rojo, vuelve a abrirlo y mira el paso que falló.
-8. Abre `https://noellexe-dev.github.io/animeverse/` y recarga con **Ctrl + Mayús + R**.
-9. En tu Android abre **Ajustes → Instalar ANIMEVERSE → Descargar app Android (APK)** (o el enlace fijo de arriba). Android preguntará si quieres instalar una app desconocida: acepta. Ya tienes la app real.
+1. Supabase → **SQL Editor → New query** → pega `SUPABASE-V8.sql` → **Run**. Si ya dio *Success*, no lo repitas. (Orden: V2 → V3 → V5 → V6 → V8.)
+2. Abre la carpeta `ANIMEVERSE-V4-LISTO` (al mismo nivel que esta). Ya no trae carpetas `android` ni archivos de firma.
+3. GitHub → tu repo `Noellexe-dev/animeverse` → **Add file → Upload files**.
+4. Arrastra **todo el contenido** de esa carpeta. Si te pesa, hazlo en lotes: primero los archivos sueltos de la raíz (incluido `SUPABASE-V8.sql`), luego `src/`, luego `public/` y `scripts/`, y al final la carpeta oculta `.github/`. Cada lote con **Add file → Upload files**.
+5. Mensaje: `ANIMEVERSE V8: respuestas, stickers, hashtags y perfil`.
+6. **Commit changes**.
+7. Si todavía están en el repo, **Delete file** (en la web de GitHub) en estos archivos que ya no se usan:
+   - `capacitor.config.ts`
+   - `animeverse-signing.b64`
+   - `.github/workflows/apk.yml`
+   - carpeta `android/` completa
+   - `src/pages/Favorites.tsx`, `src/context/FavoritesContext.tsx`, `src/hooks/useFavorites.ts`
+8. **Actions** → espera el ✔ de **Deploy ANIMEVERSE a GitHub Pages**. Ya no debe aparecer el workflow del APK.
+9. Abre `https://noellexe-dev.github.io/animeverse/` y recarga con **Ctrl + Mayús + R**. En el celular, menú del navegador → **Añadir a pantalla de inicio**.
 
 ## Desarrollo local
 
@@ -110,4 +114,4 @@ npm run build
 
 Genera `dist/`. `scripts/prepare.mjs` crea el número de versión, y `scripts/stamp.mjs` escribe `version.json` y rellena el `sw.js`. No hay que editar esos archivos a mano: cada subida a GitHub produce una versión nueva y la app avisa sola.
 
-Para probar el APK en local hace falta Android Studio o el SDK de Android. En GitHub Actions no: el workflow `apk.yml` instala Java, crea el proyecto Android, compila y publica el APK automáticamente. Por eso no hace falta subir la carpeta `android`.
+No hace falta Android Studio ni SDK: la app es web/PWA y se abre desde el navegador o desde la pantalla de inicio.

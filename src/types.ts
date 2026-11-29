@@ -33,6 +33,8 @@ export interface Profile {
   username: string
   display_name: string | null
   avatar_url: string | null
+  banner_url?: string | null
+  social_links?: Array<{ label: string; url: string }>
   bio: string | null
   is_public: boolean
   created_at: string
@@ -165,4 +167,7 @@ export interface Message {
   recipient_id: string
   text: string
   created_at: string
+  reply_to?: string | null
+  kind?: 'text' | 'sticker' | 'gift'
+  sticker_url?: string | null
 }

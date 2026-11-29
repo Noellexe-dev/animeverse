@@ -1,11 +1,8 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react'
-import { Browser } from '@capacitor/browser'
-import { APK_URL, acceptRelease, checkForRelease, dismissRelease, isNativeApp, type ReleaseInfo } from '../lib/release'
+import { acceptRelease, checkForRelease, dismissRelease, type ReleaseInfo } from '../lib/release'
 
 interface ReleaseContextValue {
   update: ReleaseInfo | null
-  isNative: boolean
-  downloadUrl: string
   applyUpdate: () => void
   dismissUpdate: () => void
   refresh: () => void
@@ -53,16 +50,6 @@ export function ReleaseProvider({ children }: { children: ReactNode }) {
 
   const applyUpdate = useCallback(() => {
     if (!update) return
-
-    if (isNativeApp()) {
-      // En el APK no se puede recargar la web: se abre el enlace del nuevo
-      // instalador. Android actualiza la app encima conservando los datos.
-      void Browser.open({ url: update.apkUrl || APK_URL }).catch(() => {
-        window.open(update.apkUrl || APK_URL, '_blank', 'noopener')
-      })
-      return
-    }
-
     acceptRelease(update)
     setUpdate(null)
     if ('serviceWorker' in navigator) {
@@ -84,14 +71,7 @@ export function ReleaseProvider({ children }: { children: ReactNode }) {
   }, [update])
 
   return (
-    <ReleaseContext.Provider value={{
-      update,
-      isNative: isNativeApp(),
-      downloadUrl: update?.apkUrl || APK_URL,
-      applyUpdate,
-      dismissUpdate,
-      refresh,
-    }}>
+    <ReleaseContext.Provider value={{ update, applyUpdate, dismissUpdate, refresh }}>
       {children}
     </ReleaseContext.Provider>
   )

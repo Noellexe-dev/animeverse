@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { AnimeCard } from '../components/AnimeCard'
 import { useCatalog } from '../context/CatalogContext'
 import { useIntroVisible } from '../hooks/useIntroVisible'
@@ -19,6 +20,8 @@ const labels: Record<AnimeStatus | 'Todos', string> = {
 export function Home() {
   const showIntro = useIntroVisible()
   const { animes } = useCatalog()
+  const [searchParams] = useSearchParams()
+  const tag = (searchParams.get('tag') ?? '').replace(/^#/, '').toLowerCase()
   const [query, setQuery] = useState('')
   const [genre, setGenre] = useState('Todos')
   const [status, setStatus] = useState<AnimeStatus | 'Todos'>('Todos')
@@ -37,9 +40,11 @@ export function Home() {
           .some((value) => value?.toLowerCase().includes(normalizedQuery))
       const matchesGenre = genre === 'Todos' || anime.genres.includes(genre)
       const matchesStatus = status === 'Todos' || anime.status === status
-      return matchesQuery && matchesGenre && matchesStatus
+      const matchesTag = !tag || [anime.title, anime.romaji, anime.englishTitle, anime.synopsis, ...anime.genres]
+        .some((value) => value?.toLowerCase().includes(tag))
+      return matchesQuery && matchesGenre && matchesStatus && matchesTag
     })
-  }, [animes, query, genre, status])
+  }, [animes, query, genre, status, tag])
 
   return (
     <div>
@@ -64,6 +69,11 @@ export function Home() {
       </section>
 
       <section className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
+        {tag && (
+          <p className="mb-5 rounded-xl border border-cyan-400/25 bg-cyan-500/5 px-4 py-3 text-sm text-cyan-200">
+            Animes relacionados con <strong>#{tag}</strong>. Si no ves el que buscas, prueba con otra palabra.
+          </p>
+        )}
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
           <label className="relative flex-1">
             <span className="sr-only">Buscar animes</span>

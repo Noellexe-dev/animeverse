@@ -27,9 +27,18 @@ const tabs = [
 
 type ProfileTab = typeof tabs[number]['id']
 
+function safeUrl(value: string): string {
+  try {
+    const url = new URL(value.trim())
+    return url.protocol === 'http:' || url.protocol === 'https:' ? url.href : '#'
+  } catch {
+    return '#'
+  }
+}
+
 export function ProfilePage() {
   const { username } = useParams<{ username: string }>()
-  const { user, profile: myProfile, updateProfile, updateAvatar, removeAvatar, deleteAccount } = useAuth()
+  const { user, profile: myProfile, updateProfile, updateAvatar, removeAvatar, updateBanner, removeBanner, deleteAccount } = useAuth()
   const { animes } = useCatalog()
   const { profile: viewedProfile } = useProfile(username)
   const { following, toggleFollow } = useFollows()
@@ -50,6 +59,9 @@ export function ProfilePage() {
   const [editing, setEditing] = useState(false)
   const [avatarFile, setAvatarFile] = useState<File | null>(null)
   const [avatarPreview, setAvatarPreview] = useState<string | null>(null)
+  const [bannerFile, setBannerFile] = useState<File | null>(null)
+  const [bannerPreview, setBannerPreview] = useState<string | null>(null)
+  const [socials, setSocials] = useState<Array<{ label: string; url: string }>>([])
 
   if (username && !profile) {
     return <div className="mx-auto max-w-3xl px-4 py-20 text-center text-slate-400">Perfil no encontrado.</div>
@@ -68,12 +80,21 @@ export function ProfilePage() {
     setIsPublic(profile!.is_public)
     setAvatarFile(null)
     setAvatarPreview(profile!.avatar_url ?? null)
+    setBannerFile(null)
+    setBannerPreview(profile!.banner_url ?? null)
+    setSocials(profile!.social_links ?? [])
     setEditing(true)
   }
 
   async function saveProfile(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    const message = await updateProfile({ display_name: displayName, bio, is_public: isPublic })
+    const cleanSocials = socials.filter((item) => item.url.trim())
+    const message = await updateProfile({
+      display_name: displayName,
+      bio,
+      is_public: isPublic,
+      social_links: cleanSocials,
+    })
     if (message) {
       setNotice(message)
       return
@@ -85,8 +106,17 @@ export function ProfilePage() {
         return
       }
     }
+    if (bannerFile) {
+      const bannerError = await updateBanner(bannerFile)
+      if (bannerError) {
+        setNotice(bannerError)
+        return
+      }
+    }
     setAvatarFile(null)
     setAvatarPreview(null)
+    setBannerFile(null)
+    setBannerPreview(null)
     setNotice('Perfil actualizado.')
     setEditing(false)
   }
@@ -99,6 +129,14 @@ export function ProfilePage() {
     setEditing(false)
   }
 
+  async function handleRemoveBanner() {
+    const message = await removeBanner()
+    setNotice(message ?? 'Portada quitada.')
+    setBannerPreview(null)
+    setBannerFile(null)
+    setEditing(false)
+  }
+
   function handleDelete() {
     if (window.confirm('¿Seguro que quieres borrar tu cuenta? Esta acción no se puede deshacer.')) {
       void deleteAccount()
@@ -107,7 +145,14 @@ export function ProfilePage() {
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6">
-      <section className="rounded-3xl border border-white/10 bg-gradient-to-br from-violet-500/10 to-cyan-500/5 p-5 sm:p-8">
+      <section className="overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-br from-violet-500/10 to-cyan-500/5 p-5 sm:p-8">
+        {profile.banner_url && (
+          <img
+            src={profile.banner_url}
+            alt={`Portada de ${profile.display_name ?? profile.username}`}
+            className="-mx-5 -mt-5 mb-5 h-28 w-[calc(100%+2.5rem)] object-cover sm:-mx-8 sm:-mt-8 sm:h-40 sm:w-[calc(100%+4rem)]"
+          />
+        )}
         <div className="flex flex-col gap-5 sm:flex-row sm:items-start">
           {profile.avatar_url ? (
             <img
@@ -129,6 +174,21 @@ export function ProfilePage() {
             </h1>
             <p className="text-sm text-slate-400">@{profile.username} · {profile.is_public ? 'Perfil público' : 'Perfil privado'}</p>
             <p className="mt-3 break-words text-slate-300">{profile.bio ?? 'Este fan aún no ha escrito su biografía.'}</p>
+            {profile.social_links && profile.social_links.length > 0 && (
+              <div className="mt-3 flex flex-wrap justify-center gap-2 sm:justify-start">
+                {profile.social_links.map((link, index) => (
+                  <a
+                    key={`${link.label}-${index}`}
+                    href={safeUrl(link.url)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="rounded-full border border-cyan-400/25 px-3 py-1 text-xs font-semibold text-cyan-200 hover:bg-cyan-500/10"
+                  >
+                    {link.label} ↗
+                  </a>
+                ))}
+              </div>
+            )}
             <p className="mt-3 text-xs text-slate-500">
               {items.length} animes en su lista · {posts.length} publicaciones · {reviews.length} opiniones
             </p>
@@ -195,6 +255,69 @@ export function ProfilePage() {
                 )}
               </div>
             </div>
+
+            <div className="rounded-xl border border-white/10 bg-white/5 p-4">
+              <p className="text-sm font-bold text-white">Portada del perfil <span className="font-normal text-slate-500">(opcional)</span></p>
+              {bannerPreview && <img src={bannerPreview} alt="Vista previa de la portada" className="mt-3 h-24 w-full rounded-lg object-cover" />}
+              <div className="mt-3 flex flex-wrap items-center gap-2">
+                <label className="cursor-pointer rounded-full border border-white/15 px-4 py-2 text-xs text-slate-300 hover:bg-white/5">
+                  🖼️ Elegir portada
+                  <input
+                    type="file"
+                    accept="image/*"
+                    className="hidden"
+                    onChange={(event) => {
+                      const file = event.target.files?.[0] ?? null
+                      setBannerFile(file)
+                      setBannerPreview(file ? URL.createObjectURL(file) : profile.banner_url ?? null)
+                    }}
+                  />
+                </label>
+                {profile.banner_url && (
+                  <button type="button" onClick={() => void handleRemoveBanner()} className="text-xs text-rose-300 hover:underline">
+                    Quitar portada
+                  </button>
+                )}
+              </div>
+            </div>
+
+            <div className="rounded-xl border border-white/10 bg-white/5 p-4">
+              <p className="text-sm font-bold text-white">Mis redes sociales <span className="font-normal text-slate-500">(opcional)</span></p>
+              <p className="mt-1 text-xs text-slate-400">Pon solo las que quieras mostrar. Ejemplo: Instagram, TikTok, X, YouTube.</p>
+              <div className="mt-3 space-y-2">
+                {socials.map((link, index) => (
+                  <div key={index} className="flex flex-col gap-2 sm:flex-row">
+                    <input
+                      value={link.label}
+                      onChange={(event) => setSocials((current) => current.map((item, i) => i === index ? { ...item, label: event.target.value } : item))}
+                      placeholder="Nombre"
+                      className="w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2.5 text-white placeholder:text-slate-500 focus:border-violet-400 focus:outline-none sm:w-32"
+                    />
+                    <input
+                      value={link.url}
+                      onChange={(event) => setSocials((current) => current.map((item, i) => i === index ? { ...item, url: event.target.value } : item))}
+                      placeholder="https://…"
+                      className="min-w-0 flex-1 rounded-xl border border-white/10 bg-white/5 px-3 py-2.5 text-white placeholder:text-slate-500 focus:border-violet-400 focus:outline-none"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setSocials((current) => current.filter((_, i) => i !== index))}
+                      className="shrink-0 rounded-full border border-rose-400/25 px-3 py-2 text-xs text-rose-300 hover:bg-rose-500/10"
+                    >
+                      Quitar
+                    </button>
+                  </div>
+                ))}
+              </div>
+              <button
+                type="button"
+                onClick={() => setSocials((current) => [...current, { label: '', url: '' }])}
+                className="mt-3 rounded-full border border-cyan-400/25 px-4 py-2 text-xs font-bold text-cyan-200 hover:bg-cyan-500/10"
+              >
+                + Agregar red
+              </button>
+            </div>
+
             <label className="block">
               <span className="mb-2 block text-xs font-semibold uppercase text-slate-400">Nombre visible</span>
               <input value={displayName} onChange={(event) => setDisplayName(event.target.value)} className="w-full rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-white focus:border-violet-400 focus:outline-none" />
@@ -248,17 +371,25 @@ export function ProfilePage() {
                   ))}
                 </div>
                 {visibleItems.length > 0 ? (
-                  <div className="mt-6 grid gap-3 sm:grid-cols-2">
+                  <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-6">
                     {visibleItems.map((item) => {
                       const anime = animes.find((entry) => entry.id === item.anime_id)!
                       return (
-                        <Link key={item.anime_id} to={`/anime/${anime.id}`} className="flex items-center gap-4 rounded-2xl border border-white/10 bg-white/5 p-3 hover:border-violet-400/40">
-                          <img src={anime.image} alt="" className="h-20 w-14 rounded-lg object-cover" />
-                          <div className="min-w-0">
-                            <p className="truncate font-bold text-white">{anime.title}</p>
-                            <p className="text-xs text-cyan-300">{statusLabels[item.status]}</p>
-                            {item.rating && <p className="mt-1 text-xs text-amber-300">{'★'.repeat(item.rating)}</p>}
-                          </div>
+                        <Link
+                          key={item.anime_id}
+                          to={`/anime/${anime.id}`}
+                          aria-label={`${anime.title} — ${statusLabels[item.status]}`}
+                          className="group relative aspect-[2/3] overflow-hidden rounded-xl border border-white/10 bg-white/5"
+                        >
+                          <img
+                            src={anime.image}
+                            alt=""
+                            loading="lazy"
+                            className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                          />
+                          <span className="absolute left-1.5 top-1.5 rounded-full bg-black/75 px-2 py-0.5 text-[10px] font-bold text-white backdrop-blur">
+                            {item.status === 'favorito' ? '♥ Favorito' : item.status === 'viendo' ? '▶ Viendo' : '✓ Visto'}
+                          </span>
                         </Link>
                       )
                     })}
